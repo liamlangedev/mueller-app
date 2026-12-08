@@ -147,6 +147,7 @@ async function answer(choice) {
 // Tonnen
 // =====================================================================
 function renderGuide() {
+  $("#binrow").innerHTML = Object.values(BIN_TYPES).map(b => `<a class="binchip" href="#guide" style="--c:${b.color}">${binSVG(b.color)}<span><b>${b.label}</b><small>${b.alt}</small></span></a>`).join("");
   $("#guidegrid").innerHTML = Object.values(BIN_TYPES).map(b => `
     <div class="grow-row" style="--c:${b.color}"><div class="name">${binSVG(b.color)}<div><h3 style="margin:0">${b.label}</h3><small>${b.alt}</small></div></div>
       <div><h4>Gehört rein</h4><ul>${b.yes.map(x => `<li>${x}</li>`).join("")}</ul></div>
