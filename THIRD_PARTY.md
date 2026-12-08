@@ -9,3 +9,5 @@
 | TensorFlow.js, `vendor/tf.min.js` | [tensorflow/tfjs](https://github.com/tensorflow/tfjs) | Apache-2.0 |
 | ONNX Runtime Web, `vendor/ort*.js/.wasm` | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | MIT |
 | Basismodell von Version A | MobileNetV2 (ImageNet), geladen von Googles Teachable-Machine-Speicher beim Training | Apache-2.0 |
+| Space Grotesk (lokale Schriftdatei) | [Fontsource Variable 5.3.1](https://www.npmjs.com/package/@fontsource-variable/space-grotesk/v/5.3.1) | [SIL Open Font License 1.1](ui/fonts/space-grotesk-LICENSE.txt) |
+| DM Sans (lokale Schriftdatei) | [Fontsource Variable 5.3.1](https://www.npmjs.com/package/@fontsource-variable/dm-sans/v/5.3.1) | [SIL Open Font License 1.1](ui/fonts/dm-sans-LICENSE.txt) |

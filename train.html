@@ -1,8 +1,41 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Training A – Müller</title><link rel="stylesheet" href="ui/app.css"></head><body>
-<header class="top"><div class="wrap"><a class="brand" href="index.html">Müller</a><nav><a href="index.html#info">Zurück zur App</a><a href="evaluate.html">Vergleich A und B</a></nav></div></header>
-<main class="wrap"><section><h1>Version A trainieren</h1>
-<p class="lead">Teachable-Machine-Bibliothek, Bilder aus <code>data/train</code> (TrashNet und Garbage Classification, ohne die Testbilder). Optionen per URL: <code>?alpha=1&amp;ep=15&amp;dense=256&amp;ft=1&amp;minutes=25&amp;unfreeze=40</code> (ft=1 trainiert zusätzlich die letzten Schichten des MobileNets mit Augmentierung). Eigene Fotos legst du als <code>data/train/&lt;klasse&gt;/*.jpg</code> ab und trägst sie in <code>data/train/index.json</code> ein.</p></section>
-<div class="card"><button class="btn primary" id="go">Training starten</button><progress id="pr" max="1" value="0" style="width:100%;margin-top:14px"></progress><pre id="log" style="color:var(--mute);white-space:pre-wrap;font-size:13px"></pre></div></main>
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1e8">
+  <title>Training A – Müller</title>
+  <link rel="icon" href="ui/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="ui/app.css">
+</head>
+<body class="lab-shell">
+  <a class="skip" href="#content">Zum Inhalt</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html"><img src="ui/logo.svg" alt="" width="38" height="38"><span>müller<span class="brand-dot">.</span></span></a>
+      <nav class="lab-nav" aria-label="Modell-Labor"><a href="index.html#info">Zur App</a><a href="evaluate.html">Vergleich</a><a href="train.html" aria-current="page">Training A</a></nav>
+    </div>
+  </header>
+  <main class="wrap" id="content" tabindex="-1">
+    <header class="page-head">
+      <div><p class="eyebrow"><span>02</span> / MODELL-LABOR</p><h1>Modell A trainieren<span class="accent">.</span></h1></div>
+      <p class="lead">Trainiere ein eigenes Modell mit vorbereiteten Fotos. Die Trainingsdaten sind nicht im Repository enthalten.</p>
+    </header>
+    <div class="lab-layout">
+      <section class="card" aria-labelledby="run-heading">
+        <p class="eyebrow">TRAININGSLAUF / BROWSER</p><h2 id="run-heading">Training</h2>
+        <p>Verwendet Teachable Machine und speichert das trainierte Modell als Download.</p>
+        <div class="lab-action"><button type="button" class="btn primary" id="go">Training starten</button><span class="lab-status" id="training-status" role="status"></span></div>
+        <progress id="pr" max="1" value="0" aria-label="Trainingsfortschritt"></progress><div role="region" aria-label="Trainingsprotokoll"><pre class="lab-log" id="log"></pre></div>
+      </section>
+      <aside class="card notes" aria-labelledby="notes-heading">
+        <p class="eyebrow">VORBEREITUNG</p><h2 id="notes-heading">Bilder und Optionen</h2>
+        <p>Lege Fotos unter <code>data/train/&lt;klasse&gt;/*.jpg</code> ab und trage sie in <code>data/train/index.json</code> ein. Verwende keine Fotos aus dem Testsatz.</p>
+        <details class="more"><summary>URL-Optionen</summary><p><code>?alpha=1&amp;ep=15&amp;dense=256&amp;ft=1&amp;minutes=25&amp;unfreeze=40</code></p><p><code>ft=1</code> trainiert zusätzlich die letzten MobileNet-Schichten mit Augmentierung.</p></details>
+      </aside>
+    </div>
+  </main>
+  <footer class="wrap footer"><span>müller<span class="accent">.</span> / Modell-Labor</span><a href="index.html#info">Über das Projekt</a></footer>
 <script src="vendor/tf.min.js"></script><script src="vendor/teachablemachine-image.min.js"></script><script src="ui/classes.js"></script>
 <script>
 const Q=new URLSearchParams(location.search),CL=window.CLASSES,EP=+(Q.get("ep")||30),ALPHA=+(Q.get("alpha")||0.35),MAX=+(Q.get("max")||1e9),FLIP=Q.get("flip")==="1",FLIPC=Q.get("flipc")||"",DENSE=+(Q.get("dense")||100),log=m=>{document.querySelector("#log").textContent+=m+"\n";if(location.search.includes("auto"))fetch("/__log?m="+encodeURIComponent(m)).catch(()=>{})};
@@ -53,7 +86,9 @@ async function finetune(t,files){
  log("FT: fertig nach "+ep+" Epochen, "+((Date.now()-t0)/60000).toFixed(1)+" min");
 }
 async function train(){if(location.search.includes("cpu")){await tf.setBackend("cpu");log("Backend: CPU")}
-const files=await (await fetch("data/train/index.json")).json();
+const response=await fetch("data/train/index.json");
+if(!response.ok)throw new Error("Trainingsdaten fehlen. Lege data/train/index.json und die zugehörigen Fotos an.");
+const files=await response.json();
 const t=await tmImage.createTeachable({tfjsVersion:tf.version.tfjs},{version:2,alpha:ALPHA});t.setLabels(CL);let n=0;
 log("Basismodell geladen ("+tf.getBackend()+")");
 for(const c of CL){const list=files[c].slice(0,MAX);for(const f of list){const img=await load("data/train/"+c+"/"+f);await t.addExample(CL.indexOf(c),crop224(img));n++;if(FLIP||c===FLIPC){await t.addExample(CL.indexOf(c),crop224(img,true));n++}if(n%100<2)log(n+" Beispiele …")}log(c+": "+list.length+" Bilder")}
@@ -63,6 +98,15 @@ if(Q.get("ft")==="1")await finetune(t,files);
 if(location.search.includes("auto")){await t.save(tf.io.http("/save/a"),{trainableOnly:false});log("Gespeichert in models/a")}
 else{await t.save("downloads://my-model");log("Modell heruntergeladen – Dateien nach models/a legen.")}
 document.title="DONE"}
-document.querySelector("#go").onclick=()=>train().catch(e=>log("Fehler: "+e));
+document.querySelector("#go").onclick=async()=>{
+ const button=document.querySelector("#go"),status=document.querySelector("#training-status");
+ button.disabled=true;document.querySelector("#log").textContent="";document.querySelector("#pr").value=0;
+ status.textContent="Training läuft …";
+ try{await train();status.textContent="Training abgeschlossen.";}
+ catch(e){log("Fehler: "+e.message);status.textContent="Training nicht abgeschlossen.";}
+ finally{button.disabled=false;}
+};
 if(location.search.includes("auto"))document.querySelector("#go").click();
-</script></body></html>
+</script>
+</body>
+</html>

@@ -1,34 +1,49 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vergleich A und B – Müller</title><link rel="stylesheet" href="ui/app.css">
-<style>
-.res table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
-.res td,.res th{padding:8px 0;border-bottom:1px solid var(--line);text-align:right}
-.res th{color:var(--mute);font-weight:600}
-.res th:first-child,.res td:first-child{text-align:left}
-.res tr.sum td{font-weight:700;font-size:17px}
-.prog{color:var(--mute);font-size:14px;margin-left:12px}
-.notes{max-width:680px;margin-bottom:48px}
-.notes li{margin-bottom:6px}
-</style></head><body>
-<header class="top"><div class="wrap"><a class="brand" href="index.html">Müller</a><nav><a href="index.html#info">Zurück zur App</a><a href="train.html">Version A trainieren</a></nav></div></header>
-<main class="wrap">
-<h1>Vergleich von Version A und B</h1>
-<p class="lead">Beide Modelle bekommen dieselben Testfotos, 30 je Klasse, in zwei Sätzen. Keines dieser Fotos war im Training von Version A.</p>
-<div class="card"><button class="btn primary" id="go">Auswertung starten</button><span class="prog" id="st"></span><div id="out" class="res"></div></div>
-<div class="notes">
-<h2>So ist das Ergebnis zu lesen</h2>
-<ul>
-<li><b>Klasse richtig:</b> Das Modell nennt genau die Klasse des Fotos.</li>
-<li><b>Tonne richtig:</b> Die Tonne stimmt, auch wenn die Klasse falsch ist (z. B. Papier statt Pappe – beides Papiertonne). Das zählt für die Nutzer:innen.</li>
-<li><b>A + B gemittelt:</b> Durchschnitt der Wahrscheinlichkeiten beider Modelle. Das ist die Antwort in der App, weil sie über beide Testsätze am stabilsten ist.</li>
-<li><b>Version A:</b> Teachable Machine (MobileNetV2, nur die letzte Schicht lernt), trainiert mit rund 7.700 Fotos aus TrashNet und Garbage Classification, inklusive gespiegelter Kopien.</li>
-<li><b>Version B:</b> vollständig nachtrainiertes MobileNetV2, nur auf TrashNet. Es kennt die Hintergründe aus Testsatz 2 nicht und fällt dort stark ab.</li>
-<li><b>Vorsicht bei B (Satz 1):</b> B wurde von seinen Autoren mit TrashNet trainiert. Ob unsere Testfotos dabei waren, ist unbekannt, der Wert kann zu hoch sein.</li>
-<li><b>Vorsicht bei A (Satz 2):</b> Testsatz 2 stammt aus derselben Quelle wie ein Teil von A's Training. Fotos, die dort nur gedreht oder gespiegelt vorkommen, erkennt unsere Dublettenprüfung nicht sicher. Der Wert von A kann zu hoch sein.</li>
-<li>Bei 30 Fotos pro Klasse macht ein Foto 3,3 Prozentpunkte aus. Kleine Unterschiede sind nicht aussagekräftig.</li>
-</ul>
-</div>
-</main>
-<script src="vendor/tf.min.js"></script><script src="vendor/teachablemachine-image.min.js"></script><script src="vendor/ort.min.js"></script><script src="ui/classes.js"></script><script src="ui/app.js"></script>
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1e8">
+  <title>Modellvergleich – Müller</title>
+  <link rel="icon" href="ui/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="ui/app.css">
+</head>
+<body class="lab-shell">
+  <a class="skip" href="#content">Zum Inhalt</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html"><img src="ui/logo.svg" alt="" width="38" height="38"><span>müller<span class="brand-dot">.</span></span></a>
+      <nav class="lab-nav" aria-label="Modell-Labor"><a href="index.html#info">Zur App</a><a href="evaluate.html" aria-current="page">Vergleich</a><a href="train.html">Training A</a></nav>
+    </div>
+  </header>
+  <main class="wrap" id="content" tabindex="-1">
+    <header class="page-head">
+      <div><p class="eyebrow"><span>01</span> / MODELL-LABOR</p><h1>Modellvergleich<span class="accent">.</span></h1></div>
+      <p class="lead">Dieselben Testfotos für beide Modelle. Vergleiche die Einzelergebnisse und ihren Mittelwert.</p>
+    </header>
+    <div class="lab-layout">
+      <section class="card" aria-labelledby="run-heading">
+        <p class="eyebrow">TESTLAUF / BROWSER</p><h2 id="run-heading">Auswertung</h2>
+        <p>Vergleicht korrekte Bildklassen und korrekte Tonnen. Die Modelle laufen direkt auf deinem Gerät.</p>
+        <div class="lab-action"><button type="button" class="btn primary" id="go">Auswertung starten</button><span class="lab-status" id="st" role="status"></span></div>
+        <div id="out" class="res"></div>
+      </section>
+      <aside class="card notes" aria-labelledby="notes-heading"><p class="eyebrow">EINORDNUNG</p><h2 id="notes-heading">So liest du die Werte</h2>
+        <ul>
+        <li><b>Klasse richtig:</b> Das Modell nennt genau die Klasse des Fotos.</li>
+        <li><b>Tonne richtig:</b> Die Tonne stimmt, auch wenn die Klasse falsch ist (z. B. Papier statt Pappe – beides Papiertonne). Das zählt für die Nutzer:innen.</li>
+        <li><b>A + B gemittelt:</b> Durchschnitt der Wahrscheinlichkeiten beider Modelle. Das ist die Antwort in der App, weil sie über beide Testsätze am stabilsten ist.</li>
+        <li><b>Version A:</b> Teachable Machine (MobileNetV2, nur die letzte Schicht lernt), trainiert mit rund 7.700 Fotos aus TrashNet und Garbage Classification, inklusive gespiegelter Kopien.</li>
+        <li><b>Version B:</b> vollständig nachtrainiertes MobileNetV2, nur auf TrashNet. Es kennt die Hintergründe aus Testsatz 2 nicht und fällt dort stark ab.</li>
+        <li><b>Vorsicht bei B (Satz 1):</b> B wurde von seinen Autoren mit TrashNet trainiert. Ob unsere Testfotos dabei waren, ist unbekannt, der Wert kann zu hoch sein.</li>
+        <li><b>Vorsicht bei A (Satz 2):</b> Testsatz 2 stammt aus derselben Quelle wie ein Teil von A's Training. Fotos, die dort nur gedreht oder gespiegelt vorkommen, erkennt unsere Dublettenprüfung nicht sicher. Der Wert von A kann zu hoch sein.</li>
+        <li>Bei 30 Fotos pro Klasse macht ein Foto 3,3 Prozentpunkte aus. Kleine Unterschiede sind nicht aussagekräftig.</li>
+        </ul>
+      </aside>
+    </div>
+  </main>
+  <footer class="wrap footer"><span>müller<span class="accent">.</span> / Modell-Labor</span><a href="index.html#info">Über das Projekt</a></footer>
+<script src="vendor/tf.min.js"></script><script src="vendor/teachablemachine-image.min.js"></script><script src="vendor/ort.min.js"></script><script src="ui/classes.js"></script><script src="ui/models.js"></script>
 <script>
 const load2=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
 const pc=(x,y)=>y?(100*x/y).toFixed(1).replace(".",",")+" %":"–";
@@ -42,19 +57,22 @@ async function evalSet(set,st){
   n++;if(n%10==0)st.textContent=set+": "+n+" von "+list.length+" Fotos"}
  return {set,n,res,bins,per,ok:{a:okA,b:okB,ab:okA&&okB}}}
 function table(r,title){const C=CLASSES,cols=["a","b","ab"],row=(name,f,cls="")=>`<tr class="${cls}"><td>${name}</td>${cols.map(k=>`<td>${r.ok[k]?f(k):"–"}</td>`).join("")}</tr>`;
- return `<h2>${title}</h2><table><tr><th></th><th>Version A</th><th>Version B</th><th>A + B gemittelt</th></tr>
+ return `<h3>${title}, ${r.n} Fotos</h3><table aria-label="${title}"><tr><th>Messwert</th><th>Version A</th><th>Version B</th><th>A + B gemittelt</th></tr>
  ${row("Klasse richtig",k=>pc(r.res[k],r.n),"sum")}${row("Tonne richtig",k=>pc(r.bins[k],r.n),"sum")}
  ${C.map(c=>row(BINS[c].name,k=>`${r.per[k][c][0]} von ${r.per[k][c][1]}`)).join("")}</table>`}
 async function run(){const st=document.querySelector("#st"),go=document.querySelector("#go");go.disabled=true;
  if(location.search.includes("cpu"))await tf.setBackend("cpu");
  st.textContent="Modelle werden geladen …";await Promise.all([loadA(),loadB()]);
- const out=[],html=[];
- for(const [set,title] of [["test","Testsatz 1: TrashNet, 180 Fotos"],["test2","Testsatz 2: Garbage Classification, 180 Fotos"]]){
-  const r=await evalSet(set,st);if(!r)continue;out.push(r);html.push(table(r,title));document.querySelector("#out").innerHTML=html.join("")}
- st.textContent="Fertig";go.disabled=false;
+ const out=[],html=[],missing=[];document.querySelector("#out").replaceChildren();
+ for(const [set,title] of [["test","Testsatz 1: TrashNet"],["test2","Testsatz 2: Garbage Classification"]]){
+  const r=await evalSet(set,st);if(!r){missing.push(title);continue;}out.push(r);html.push(table(r,title));document.querySelector("#out").innerHTML=html.join("")}
+ st.textContent=out.length ? "Auswertung fertig." : "Keine Testbilder verfügbar.";
+ if(missing.length && out.length)st.textContent+=" Nicht vorhanden: "+missing.join(", ")+".";
  const sum=r=>({n:r.n,a:r.res.a/r.n,b:r.res.b/r.n,ab:r.res.ab/r.n,binA:r.bins.a/r.n,binB:r.bins.b/r.n,binAB:r.bins.ab/r.n,per:r.per});
  window.RESULT=Object.fromEntries(out.map(r=>[r.set,sum(r)]));
  if(location.search.includes("auto"))fetch("/__log?m="+encodeURIComponent("RESULT "+JSON.stringify(window.RESULT)));document.title="DONE"}
-document.querySelector("#go").onclick=()=>run().catch(e=>document.querySelector("#st").textContent="Fehler: "+e);
+document.querySelector("#go").onclick=()=>run().catch(e=>{document.querySelector("#st").textContent="Fehler: "+e.message;}).finally(()=>{document.querySelector("#go").disabled=false;});
 if(location.search.includes("auto"))document.querySelector("#go").click();
-</script></body></html>
+</script>
+</body>
+</html>

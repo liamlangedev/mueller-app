@@ -1,5 +1,3 @@
-<p align="center"><img src="docs/banner.png" alt="Müller – Foto machen. Richtige Tonne wissen."></p>
-
 # Müller
 
 Foto von einem Müllstück machen, die App zeigt die passende Tonne. Zwei Modelle schauen sich jedes Foto an. Ihr Mittelwert ist die Antwort, beide Einzelergebnisse stehen darunter.
@@ -9,6 +7,8 @@ Foto von einem Müllstück machen, die App zeigt die passende Tonne. Zwei Modell
 
 Alles läuft im Browser. Fotos verlassen das Gerät nicht.
 
+![Scanner und Sortierempfehlung von Müller](docs/scan.webp)
+
 ## Starten
 
 ```bash
@@ -16,11 +16,11 @@ python3 server.py
 # dann http://localhost:8081 öffnen
 ```
 
-Kamera und Bildauswahl funktionieren nur über `localhost` oder HTTPS.
+Der Kamerazugriff benötigt `localhost` oder HTTPS. Alternativ kannst du ein Bild wählen, einfügen oder in den Scanner ziehen.
 
 ## Die Tonnen
 
-![Tonnen-Übersicht mit Regeln](docs/screenshot-tonnen.png)
+![Tonnen-Übersicht mit Regeln](docs/tonnen.webp)
 
 ## Ergebnisse
 
@@ -53,3 +53,13 @@ scripts/          Aufteilung der Daten
 ```
 
 Die Trainingsbilder liegen nicht im Repo. Die Herkunft steht in [THIRD_PARTY.md](THIRD_PARTY.md). Lizenz: [MIT](LICENSE) für den Code.
+
+## Browser-Tests
+
+Mit Playwright in deiner Python-Umgebung und installiertem Chromium:
+
+```bash
+CHROMIUM_BIN=/usr/bin/chromium python tests/ui_smoke.py
+```
+
+Die Tests starten ihren eigenen lokalen Server. Der Modellvergleich wird mit einem echten Testfoto ausgeführt; ein vollständiges Training gehört nicht zum UI-Test.

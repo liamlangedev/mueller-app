@@ -21,7 +21,7 @@ window.BINS = {
   cardboard: { name: "Pappe & Karton", type: "blau", tip: "Flach falten – dann passt viel mehr rein." },
   paper:     { name: "Papier",         type: "blau", tip: "Kassenbons und beschichtetes Papier gehören in den Restmüll." },
   glass:     { name: "Glas",           type: "glas", tip: "Deckel ab, nach Farbe sortieren. Pfandflaschen zurück in den Laden." },
-  plastic:   { name: "Plastik",        type: "gelb", tip: "Nur Verpackungen. Leer löffeln reicht – ausspülen musst du nicht." },
+  plastic:   { name: "Plastik",        type: "gelb", tip: "Nur Verpackungen. Leer löffeln reicht; Pfandflaschen kommen zurück in den Laden." },
   metal:     { name: "Metall",         type: "gelb", tip: "Dosen und Deckel. Alufolie zu einer Kugel knüllen." },
   trash:     { name: "Restmüll",       type: "rest", tip: "Wenn's nirgends sonst passt. Im Zweifel lieber hier als falsch im Gelben Sack." },
 };
