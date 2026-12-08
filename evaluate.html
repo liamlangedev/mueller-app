@@ -1,19 +1,30 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vergleich A und B – Müller</title><link rel="stylesheet" href="ui/app.css">
-<style>
-.res table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
-.res td,.res th{padding:8px 0;border-bottom:1px solid var(--line);text-align:right}
-.res th{color:var(--mute);font-weight:600}
-.res th:first-child,.res td:first-child{text-align:left}
-.res tr.sum td{font-weight:700;font-size:17px}
-.prog{color:var(--mute);font-size:14px;margin-left:12px}
-.notes{max-width:680px;margin-bottom:48px}
-.notes li{margin-bottom:6px}
-</style></head><body>
-<header class="top"><div class="wrap"><a class="brand" href="index.html">Müller</a><nav><a href="index.html#info">Zurück zur App</a><a href="train.html">Version A trainieren</a></nav></div></header>
-<main class="wrap">
-<h1>Vergleich von Version A und B</h1>
-<p class="lead">Beide Modelle bekommen dieselben Testfotos, 30 je Klasse, in zwei Sätzen. Keines dieser Fotos war im Training von Version A.</p>
-<div class="card"><button class="btn primary" id="go">Auswertung starten</button><span class="prog" id="st"></span><div id="out" class="res"></div></div>
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181b16">
+  <link rel="icon" href="ui/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="ui/app.css">
+  <title>Vergleich A und B – Müller</title>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="ui/logo.svg" alt="" width="38" height="38">Müller</a>
+    <nav aria-label="Projekt"><a href="index.html#info">Zurück zur App</a><a href="train.html">Modell A trainieren</a></nav>
+  </div>
+</header>
+<main class="wrap tools-page">
+  <header class="page-head">
+    <h1>Modelle im <span>Vergleich</span></h1>
+    <p class="lead">Beide Modelle bekommen dieselben Testfotos, 30 je Klasse und Testsatz. Keines davon war im Training von Version A.</p>
+  </header>
+  <section class="card" aria-label="Auswertung">
+    <button class="btn primary" id="go" type="button">Auswertung starten</button><span class="tool-status" id="st" role="status"></span>
+    <div id="out"></div>
+    <noscript>Für den Modellvergleich muss JavaScript aktiviert sein.</noscript>
+  </section>
 <div class="notes">
 <h2>So ist das Ergebnis zu lesen</h2>
 <ul>
@@ -42,19 +53,22 @@ async function evalSet(set,st){
   n++;if(n%10==0)st.textContent=set+": "+n+" von "+list.length+" Fotos"}
  return {set,n,res,bins,per,ok:{a:okA,b:okB,ab:okA&&okB}}}
 function table(r,title){const C=CLASSES,cols=["a","b","ab"],row=(name,f,cls="")=>`<tr class="${cls}"><td>${name}</td>${cols.map(k=>`<td>${r.ok[k]?f(k):"–"}</td>`).join("")}</tr>`;
- return `<h2>${title}</h2><table><tr><th></th><th>Version A</th><th>Version B</th><th>A + B gemittelt</th></tr>
+ return `<section class="benchmark"><h2>${title}</h2><table><thead><tr><th scope="col">Ergebnis</th><th scope="col">Modell A</th><th scope="col">Modell B</th><th scope="col">A + B</th></tr></thead><tbody>
  ${row("Klasse richtig",k=>pc(r.res[k],r.n),"sum")}${row("Tonne richtig",k=>pc(r.bins[k],r.n),"sum")}
- ${C.map(c=>row(BINS[c].name,k=>`${r.per[k][c][0]} von ${r.per[k][c][1]}`)).join("")}</table>`}
+ ${C.map(c=>row(BINS[c].name,k=>`${r.per[k][c][0]} von ${r.per[k][c][1]}`)).join("")}</tbody></table></section>`}
 async function run(){const st=document.querySelector("#st"),go=document.querySelector("#go");go.disabled=true;
  if(location.search.includes("cpu"))await tf.setBackend("cpu");
  st.textContent="Modelle werden geladen …";await Promise.all([loadA(),loadB()]);
  const out=[],html=[];
  for(const [set,title] of [["test","Testsatz 1: TrashNet, 180 Fotos"],["test2","Testsatz 2: Garbage Classification, 180 Fotos"]]){
   const r=await evalSet(set,st);if(!r)continue;out.push(r);html.push(table(r,title));document.querySelector("#out").innerHTML=html.join("")}
- st.textContent="Fertig";go.disabled=false;
+ if(out.length===2)st.textContent="Fertig";
+ else if(!out.length)st.textContent="Keine Testfotos verfügbar.";
+ else st.textContent=`Fertig. Testsatz ${out[0].set==="test"?2:1} ist in diesem Checkout nicht enthalten.`;
+ go.disabled=false;
  const sum=r=>({n:r.n,a:r.res.a/r.n,b:r.res.b/r.n,ab:r.res.ab/r.n,binA:r.bins.a/r.n,binB:r.bins.b/r.n,binAB:r.bins.ab/r.n,per:r.per});
  window.RESULT=Object.fromEntries(out.map(r=>[r.set,sum(r)]));
  if(location.search.includes("auto"))fetch("/__log?m="+encodeURIComponent("RESULT "+JSON.stringify(window.RESULT)));document.title="DONE"}
-document.querySelector("#go").onclick=()=>run().catch(e=>document.querySelector("#st").textContent="Fehler: "+e);
+document.querySelector("#go").onclick=()=>run().catch(error=>{document.querySelector("#st").textContent="Auswertung fehlgeschlagen: "+error.message;document.querySelector("#go").disabled=false});
 if(location.search.includes("auto"))document.querySelector("#go").click();
 </script></body></html>

@@ -9,3 +9,5 @@
 | TensorFlow.js, `vendor/tf.min.js` | [tensorflow/tfjs](https://github.com/tensorflow/tfjs) | Apache-2.0 |
 | ONNX Runtime Web, `vendor/ort*.js/.wasm` | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | MIT |
 | Basismodell von Version A | MobileNetV2 (ImageNet), geladen von Googles Teachable-Machine-Speicher beim Training | Apache-2.0 |
+| Scanner-Motiv, `ui/scan-can.webp` | Bearbeiteter Ausschnitt aus `data/test/metal/metal163.jpg` (TrashNet) | MIT (laut Datensatzkarte) |
+| Space Grotesk, `ui/fonts/space-grotesk-latin.woff2` | [Space Grotesk](https://github.com/floriankarsten/space-grotesk), via Google Fonts | [SIL Open Font License 1.1](ui/fonts/OFL-Space-Grotesk.txt) |

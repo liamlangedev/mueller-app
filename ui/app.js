@@ -45,145 +45,340 @@ function combine(a, b) {
   return LABELS.map(l => ({ label: l, p: list.reduce((s, x) => s + (x.find(y => y.label === l)?.p || 0), 0) / list.length })).sort((x, y) => y.p - x.p);
 }
 
-// =====================================================================
-// Bausteine
-// =====================================================================
 const binSVG = color => `<svg viewBox="0 0 64 72" aria-hidden="true"><rect x="24" y="2" width="16" height="7" rx="3" fill="none" stroke="${color}" stroke-width="3"/><rect x="5" y="9" width="54" height="10" rx="3" fill="${color}"/><path d="M10 21h44l-4 45a5 5 0 0 1-5 4H19a5 5 0 0 1-5-4z" fill="${color}"/><path d="M24 30v30M32 30v30M40 30v30" stroke="#000" stroke-opacity=".2" stroke-width="3" stroke-linecap="round"/></svg>`;
-const sureWord = p => p >= .85 ? "sicher" : p >= .6 ? "ziemlich sicher" : "unsicher";
-const pct = p => Math.round(p * 100) + " %";
+const binIcon = color => `<span class="bin-icon">${binSVG(color)}</span>`;
+const pct = p => new Intl.NumberFormat("de-DE", { style: "percent", maximumFractionDigits: 0 }).format(p);
 const binOf = label => BIN_TYPES[BINS[label].type];
+const icon = name => `<svg class="i" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
 
-// =====================================================================
-// Scannen
-// =====================================================================
-let stream = null, runId = 0;
-function setStage(el) { const s = $("#stage"); s.querySelectorAll("img,video,canvas,.ph").forEach(x => x.remove()); s.prepend(el); }
-
-async function classify(src) {
-  const c = toCanvas(src); stopCamera(); setStage(c);
-  $("#stage").classList.add("working");
-  const run = ++runId, [a, b] = await Promise.all([predictA(c), predictB(c)]);
-  if (run !== runId) return; // inzwischen neues Foto
-  $("#stage").classList.remove("working"); renderResult(a, b);
-  navigator.vibrate?.(20);
-  if (matchMedia("(max-width:860px)").matches) $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
+async function predictBoth(canvas) {
+  const settled = await Promise.allSettled([predictA(canvas), predictB(canvas)]);
+  return settled.map((entry, i) => {
+    if (entry.status === "fulfilled") return entry.value;
+    console.warn(`Modell ${i === 0 ? "A" : "B"} konnte das Bild nicht auswerten`, entry.reason);
+    return null;
+  });
 }
 
-// Hauptantwort = Mittelwert beider Modelle. Im Test war das über beide Testsätze am stabilsten
-// (A allein 77 / 92 %, B allein 95 / 61 %, Mittelwert 86 / 93 %).
-function renderResult(a, b) {
+// Scanner
+let stream = null;
+let scanId = 0;
+let cameraRequest = 0;
+let modelsReady;
+let emptyResult;
+
+function setStage(media, mode) {
+  const stage = $("#stage");
+  stage.querySelector("canvas, video")?.remove();
+  stage.querySelector(".ph").hidden = Boolean(media);
+  if (media) stage.prepend(media);
+  stage.classList.toggle("has-image", mode === "Foto ausgewählt");
+  $("#capture-mode").textContent = mode;
+}
+
+function stopCamera() {
+  cameraRequest++;
+  stream?.getTracks().forEach(track => track.stop());
+  stream = null;
+  if ($("#stage video")) setStage(null, "Foto-Scanner");
+  $("#shutter").disabled = false;
+  $("#shutter span").textContent = "Kamera öffnen";
+}
+
+function markSample(path) {
+  $("#samples").querySelectorAll("button").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.path === path));
+  });
+}
+
+async function classify(src, id) {
+  const canvas = toCanvas(src);
+  stopCamera();
+  setStage(canvas, "Foto ausgewählt");
+  $("#stage").classList.add("working");
+  $("#result").innerHTML = `<div class="empty"><span class="result-mark">${icon("model")}</span><h3>Bild wird ausgewertet …</h3><p>Die Modelle suchen die passende Tonne.</p></div>`;
+  const [loadedA, loadedB] = await modelsReady;
+  if (id !== scanId) return;
+  const [a, b] = await predictBoth(canvas);
+  if (id !== scanId) return;
+  $("#stage").classList.remove("working");
+  renderResult(a, b, loadedA || loadedB);
+  if (activeView === "scan" && matchMedia("(max-width: 760px)").matches) {
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("#result").scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "nearest" });
+  }
+}
+
+function renderResult(a, b, modelLoaded) {
   const all = combine(a, b);
-  if (!all) { $("#result").innerHTML = '<p class="warn">Die Erkennung konnte nicht geladen werden. Lade die Seite neu.</p>'; return; }
-  const top = all[0], item = BINS[top.label], bin = BIN_TYPES[item.type];
-  const disagree = a && b && BINS[a[0].label].type !== BINS[b[0].label].type; // a === undefined: A rechnet noch
-  const second = all.find(x => BINS[x.label].type !== item.type);
-  const warn = disagree
-    ? `Die Modelle sind sich nicht einig: A sagt <b>${binOf(a[0].label).label}</b>, B sagt <b>${binOf(b[0].label).label}</b>.`
-    : top.p < .6 ? `Nicht sicher. Es könnte auch <b>${binOf(second.label).label}</b> sein.` : "";
-  const row = (name, p) => p === undefined ? `<tr><td>${name}</td><td>wird berechnet …</td><td></td></tr>`
-    : !p ? `<tr><td>${name}</td><td>nicht verfügbar</td><td></td></tr>`
-    : `<tr${disagree ? ' class="diff"' : ""}><td>${name}</td><td>${BINS[p[0].label].name}<small>${binOf(p[0].label).label}</small></td><td>${pct(p[0].p)}</td></tr>`;
+  if (!all) {
+    const message = modelLoaded ? "Das Bild konnte nicht ausgewertet werden. Versuche es mit einem anderen Foto." : "Die Modelle konnten nicht geladen werden. Lade die Seite neu.";
+    $("#result").innerHTML = `<p class="warn">${message}</p>`;
+    return;
+  }
+  const top = all[0];
+  const item = BINS[top.label];
+  const bin = BIN_TYPES[item.type];
+  const disagree = a && b && binOf(a[0].label) !== binOf(b[0].label);
+  const second = all.find(entry => binOf(entry.label) !== bin);
+  const warning = disagree
+    ? `Die Modelle sind sich nicht einig. A empfiehlt <b>${binOf(a[0].label).label}</b>, B <b>${binOf(b[0].label).label}</b>.`
+    : top.p < .6 ? `Das Ergebnis ist unsicher. Es könnte auch <b>${binOf(second.label).label}</b> sein.` : "";
+  const row = (name, prediction) => !prediction
+    ? `<tr><th scope="row">${name}</th><td colspan="2">Nicht verfügbar</td></tr>`
+    : `<tr><th scope="row">${name}</th><td>${BINS[prediction[0].label].name}<small>${binOf(prediction[0].label).label}</small></td><td>${pct(prediction[0].p)}</td></tr>`;
+  const labelScore = (prediction, label) => prediction ? pct(prediction.find(entry => entry.label === label).p) : "–";
   $("#result").innerHTML = `
-    <div class="answer-card" style="--c:${bin.color}"><div class="answer">${binSVG(bin.color)}
-      <div><div class="pre">${bin.prep}</div><div class="bin">${bin.label}</div><div class="alt">${bin.alt}</div></div></div>
-    <dl class="facts"><dt>Erkannt</dt><dd>${item.name}</dd>
-      <dt>Sicherheit</dt><dd>${pct(top.p)}, ${sureWord(top.p)}<div class="meter"><i style="width:${top.p * 100}%"></i></div></dd></dl></div>
-    ${warn ? `<p class="warn">${warn}${top.p < .6 ? " Im Zweifel: Restmüll." : ""}</p>` : ""}
+    <div class="answer-card" style="--c:${bin.color}">
+      <div class="answer">${binSVG(bin.color)}
+        <div><div class="pre">${bin.prep}</div><h3 class="bin">${bin.label}</h3><div class="alt">${bin.alt}</div></div>
+      </div>
+      <dl class="facts">
+        <dt>Erkannt</dt><dd>${item.name}</dd>
+        <dt>Modellwert</dt><dd>${pct(top.p)}<div class="meter" aria-hidden="true"><i style="width:${top.p * 100}%"></i></div></dd>
+      </dl>
+    </div>
+    ${warning ? `<p class="warn">${warning} Im Zweifel hilft dein Abfallkalender.</p>` : ""}
     <p class="tip">${item.tip}</p>
-    <div class="models"><h3>Einzelergebnisse</h3>
+    <div class="models">
+      <h3>Einzelergebnisse</h3>
       <table>${row("Modell A", a)}${row("Modell B", b)}</table>
-      <details class="more"><summary>Alle Werte</summary>
-        <table class="probs"><tr><th>Klasse</th><th>A</th><th>B</th></tr>
-        ${LABELS.map(l => { const f = p => p ? Math.round(p.find(x => x.label === l).p * 100) + " %" : "–";
-          return `<tr><td>${BINS[l].name}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`; }).join("")}</table></details></div>`;
+      <details class="more"><summary>Alle Modellwerte</summary>
+        <table class="probs"><tr><th scope="col">Klasse</th><th scope="col">A</th><th scope="col">B</th></tr>
+        ${LABELS.map(label => `<tr><td>${BINS[label].name}</td><td>${labelScore(a, label)}</td><td>${labelScore(b, label)}</td></tr>`).join("")}</table>
+      </details>
+    </div>`;
 }
 
 async function startCamera() {
-  if (stream) return classify($("#stage video"));
+  if (stream) {
+    const video = $("#stage video");
+    if (video?.videoWidth) await classify(video, ++scanId);
+    return;
+  }
+  const request = ++cameraRequest;
+  $("#shutter").disabled = true;
+  $("#status").textContent = "";
+  let camera;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-    const v = document.createElement("video"); v.srcObject = stream; v.playsInline = true; v.muted = true; await v.play();
-    setStage(v); $("#stage").classList.add("live"); $("#shutter span").textContent = "Foto aufnehmen";
-  } catch (e) { $("#status").textContent = "Kein Zugriff auf die Kamera. Wähle stattdessen ein Bild."; }
+    camera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    if (request !== cameraRequest) return;
+    const video = document.createElement("video");
+    video.srcObject = camera;
+    video.playsInline = true;
+    video.muted = true;
+    await video.play();
+    if (request !== cameraRequest) return;
+    scanId++;
+    stream = camera;
+    setStage(video, "Live-Kamera");
+    $("#stage").classList.remove("working");
+    markSample();
+    $("#result").innerHTML = emptyResult;
+    $("#shutter span").textContent = "Foto aufnehmen";
+  } catch (error) {
+    if (request === cameraRequest) $("#status").textContent = "Kein Zugriff auf die Kamera. Wähle stattdessen ein Bild.";
+  } finally {
+    if (camera !== stream) camera?.getTracks().forEach(track => track.stop());
+    if (request === cameraRequest) $("#shutter").disabled = false;
+  }
 }
-function stopCamera() {
-  stream?.getTracks().forEach(t => t.stop()); stream = null;
-  $("#stage")?.classList.remove("live"); const s = $("#shutter span"); if (s) s.textContent = "Kamera öffnen";
-}
-function fromFile(f) { if (!f || !f.type.startsWith("image/")) return; const i = new Image(); i.onload = () => classify(i); i.src = URL.createObjectURL(f); }
-function loadSample(p) { const i = new Image(); i.onload = () => classify(i); i.src = "data/test/" + p; }
 
-// =====================================================================
-// Quiz (Testbilder, die nicht im Training waren)
-// =====================================================================
-let TEST = [];
-const quiz = { i: 0, right: 0, total: 0, streak: 0, done: false };
+async function loadScanImage(src, sample) {
+  // Let the current result finish until a replacement has actually decoded.
+  const request = ++imageRequest;
+  const image = new Image();
+  image.src = src;
+  try {
+    await image.decode();
+  } catch (error) {
+    if (request === imageRequest) $("#status").textContent = "Das Bild konnte nicht geöffnet werden. Wähle eine andere Datei.";
+    return;
+  }
+  if (request !== imageRequest || activeView !== "scan") return;
+  $("#status").textContent = "";
+  markSample(sample);
+  await classify(image, ++scanId);
+}
+
+let imageRequest = 0;
+async function fromFile(file) {
+  if (!file) return;
+  if (file.type && !file.type.startsWith("image/")) {
+    imageRequest++;
+    $("#status").textContent = "Wähle eine Bilddatei, zum Beispiel JPG oder PNG.";
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  try { await loadScanImage(url); }
+  finally { URL.revokeObjectURL(url); }
+}
+
+let testImages = [];
+function renderSamples() {
+  const examples = LABELS.map(label => testImages.find(path => path.startsWith(`${label}/`))).filter(Boolean);
+  $("#examples").hidden = !examples.length;
+  $("#samples").innerHTML = examples.map(path => {
+    const item = BINS[path.split("/")[0]];
+    return `<button type="button" data-path="${path}" aria-label="Beispielbild ${item.name}" aria-pressed="false"><img src="data/test/${path}" alt=""></button>`;
+  }).join("");
+  $("#samples").querySelectorAll("button").forEach(button => {
+    button.onclick = () => loadScanImage(`data/test/${button.dataset.path}`, button.dataset.path);
+  });
+}
+
+// Quiz
+const quiz = { path: null, round: 0, right: 0, total: 0, streak: 0 };
+const binButtons = () => $("#binpick").querySelectorAll("button");
 function renderBinButtons() {
-  $("#binpick").innerHTML = Object.entries(BIN_TYPES).map(([k, b]) =>
-    `<button class="binbtn" data-bin="${k}" style="--c:${b.color}">${binSVG(b.color)}<span><b>${b.label}</b></span></button>`).join("");
-  $("#binpick").querySelectorAll("button").forEach(btn => btn.onclick = () => answer(btn.dataset.bin));
+  $("#binpick").innerHTML = Object.entries(BIN_TYPES).map(([key, bin]) =>
+    `<button class="binbtn" type="button" data-bin="${key}" style="--c:${bin.color}" disabled>${binIcon(bin.color)}<b>${bin.label}</b></button>`).join("");
+  binButtons().forEach(button => { button.onclick = () => answer(button.dataset.bin); });
 }
-function nextQuestion() {
-  if (!TEST.length) return;
-  quiz.i = Math.floor(Math.random() * TEST.length); quiz.done = false;
-  const img = $("#qimg img"); img.src = "data/test/" + TEST[quiz.i]; img.alt = "Müllstück";
-  $("#feedback").textContent = ""; $("#next").hidden = true;
-  $("#binpick").querySelectorAll("button").forEach(b => { b.disabled = false; b.className = "binbtn"; });
+
+async function nextQuestion() {
+  const round = ++quiz.round;
+  const previous = quiz.path;
+  quiz.path = null;
+  const img = $("#qimg img");
+  const message = $("#quiz-state");
+  const shouldFocus = document.activeElement === $("#next");
+  img.hidden = true;
+  message.hidden = false;
+  message.textContent = "Testfoto wird geladen …";
+  $("#feedback").textContent = "";
+  $("#next").hidden = true;
+  binButtons().forEach(button => { button.disabled = true; button.className = "binbtn"; });
+  if (!testImages.length) {
+    message.textContent = "Die Testfotos sind gerade nicht verfügbar.";
+    return;
+  }
+  const candidates = testImages.length > 1 ? testImages.filter(path => path !== previous) : testImages;
+  const path = candidates[Math.floor(Math.random() * candidates.length)];
+  img.src = `data/test/${path}`;
+  try { await img.decode(); }
+  catch (error) {
+    if (round !== quiz.round) return;
+    message.textContent = "Das Testfoto konnte nicht geöffnet werden.";
+    $("#next").hidden = false;
+    return;
+  }
+  if (round !== quiz.round) return;
+  quiz.path = path;
+  img.alt = "Müllstück zum Einsortieren";
+  img.hidden = false;
+  message.hidden = true;
+  binButtons().forEach(button => { button.disabled = false; });
+  if (shouldFocus && activeView === "quiz") binButtons()[0].focus({ preventScroll: true });
 }
+
 async function answer(choice) {
-  if (quiz.done) return; quiz.done = true;
-  const cls = TEST[quiz.i].split("/")[0], correct = BINS[cls].type, ok = choice === correct;
-  quiz.total++; if (ok) { quiz.right++; quiz.streak++; } else quiz.streak = 0;
-  $("#binpick").querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.bin === correct) b.classList.add("right"); else if (b.dataset.bin === choice) b.classList.add("wrong"); });
+  if (!quiz.path) return;
+  const round = quiz.round;
+  const cls = quiz.path.split("/")[0];
+  const item = BINS[cls];
+  const correct = item.type;
+  const ok = choice === correct;
+  const canvas = toCanvas($("#qimg img"));
+  quiz.total++;
+  if (ok) quiz.right++;
+  quiz.streak = ok ? quiz.streak + 1 : 0;
+  binButtons().forEach(button => {
+    button.disabled = true;
+    if (button.dataset.bin === correct) button.classList.add("right");
+    else if (button.dataset.bin === choice) button.classList.add("wrong");
+  });
   $("#score").textContent = `${quiz.right} von ${quiz.total} richtig` + (quiz.streak > 1 ? ` · ${quiz.streak} in Folge` : "");
-  $("#feedback").innerHTML = (ok ? "<b>Richtig.</b> " : `<b>Falsch.</b> Das gehört in: ${BIN_TYPES[correct].label}. `) + BINS[cls].tip + '<span class="ai"></span>';
-  $("#next").hidden = false; $("#next").focus({ preventScroll: true });
-  const c = toCanvas($("#qimg img")), [a, b] = await Promise.all([predictA(c), predictB(c)]);
-  const say = (n, p) => p ? `${n}: ${binOf(p[0].label).label} (${BINS[p[0].label].type === correct ? "richtig" : "falsch"})` : `${n}: –`;
-  const ai = $("#feedback .ai"); if (ai) ai.textContent = "Modelle: " + say("A", a) + ", " + say("B", b);
+  $("#feedback").innerHTML = `<b>${ok ? "Richtig!" : `Richtig wäre: ${BIN_TYPES[correct].label}.`}</b> ${item.tip}<span class="ai">Modelle werten das Bild aus …</span>`;
+  $("#next").hidden = false;
+  $("#next").focus({ preventScroll: true });
+  await modelsReady;
+  if (round !== quiz.round) return;
+  const [a, b] = await predictBoth(canvas);
+  if (round !== quiz.round) return;
+  const say = (name, prediction) => prediction ? `${name}: ${binOf(prediction[0].label).label} (${binOf(prediction[0].label) === BIN_TYPES[correct] ? "richtig" : "falsch"})` : `${name}: nicht verfügbar`;
+  $("#feedback .ai").textContent = `Modelle: ${say("A", a)} · ${say("B", b)}`;
 }
 
-// =====================================================================
-// Tonnen
-// =====================================================================
+// Tonnen-Guide und Navigation
 function renderGuide() {
-  $("#binrow").innerHTML = Object.values(BIN_TYPES).map(b => `<a class="binchip" href="#guide" style="--c:${b.color}">${binSVG(b.color)}<span><b>${b.label}</b><small>${b.alt}</small></span></a>`).join("");
-  $("#guidegrid").innerHTML = Object.values(BIN_TYPES).map(b => `
-    <div class="grow-row" style="--c:${b.color}"><div class="name">${binSVG(b.color)}<div><h3 style="margin:0">${b.label}</h3><small>${b.alt}</small></div></div>
-      <div><h4>Gehört rein</h4><ul>${b.yes.map(x => `<li>${x}</li>`).join("")}</ul></div>
-      <div class="no"><h4>Gehört nicht rein</h4><ul>${b.no.map(x => `<li>${x}</li>`).join("")}</ul></div></div>`).join("");
+  const bins = Object.entries(BIN_TYPES);
+  $("#binrow").innerHTML = bins.map(([key, bin]) => `
+    <a class="binchip" href="#tonne-${key}" style="--c:${bin.color}">${binIcon(bin.color)}<span><b>${bin.label}</b><small>${bin.alt}</small></span></a>`).join("");
+  $("#guidegrid").innerHTML = bins.map(([key, bin]) => `
+    <article class="panel guide-card" id="tonne-${key}" tabindex="-1" aria-labelledby="bin-title-${key}" style="--c:${bin.color}">
+      <header>${binIcon(bin.color)}<div><h2 id="bin-title-${key}">${bin.label}</h2><small>${bin.alt}</small></div></header>
+      <div class="guide-lists">
+        <div><h3>Gehört hinein</h3><ul>${bin.yes.map(item => `<li>${item}</li>`).join("")}</ul></div>
+        <div class="no"><h3>Gehört woanders hin</h3><ul>${bin.no.map(item => `<li>${item}</li>`).join("")}</ul></div>
+      </div>
+    </article>`).join("");
 }
 
-// =====================================================================
-// Navigation
-// =====================================================================
-function route() {
-  const h = (location.hash || "#scan").slice(1), v = ["scan", "quiz", "guide", "info"].includes(h) ? h : "scan";
-  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === v));
-  document.querySelectorAll("[data-tab]").forEach(a => a.dataset.tab === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  scrollTo(0, 0);
-  if (v !== "scan") stopCamera();
-  if (v === "quiz" && !$("#qimg img").getAttribute("src")) nextQuestion();
+let activeView;
+function route(focus = false) {
+  const hash = location.hash.slice(1);
+  if (hash === "app") return;
+  const bin = hash.startsWith("tonne-") ? document.getElementById(hash) : null;
+  const view = bin ? "guide" : ["scan", "quiz", "guide", "info"].includes(hash) ? hash : "scan";
+  const changed = activeView !== view;
+  if (changed && activeView === "scan") {
+    imageRequest++;
+    stopCamera();
+  }
+  activeView = view;
+  document.querySelectorAll(".view").forEach(section => section.classList.toggle("on", section.id === view));
+  document.querySelectorAll("[data-tab]").forEach(link => {
+    if (link.dataset.tab === view) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  if (bin) {
+    bin.focus({ preventScroll: true });
+    bin.scrollIntoView({ block: "center" });
+  } else {
+    scrollTo(0, 0);
+    if (focus) $(`#h-${view}`).focus({ preventScroll: true });
+  }
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
   if (!$("#app")) return; // evaluate.html nutzt nur die Modellfunktionen
-  window.addEventListener("hashchange", route);
-  $("#shutter").onclick = startCamera;
-  $("#file").onchange = e => fromFile(e.target.files[0]);
-  const st = $("#stage");
-  st.ondragover = e => { e.preventDefault(); st.classList.add("drag"); };
-  st.ondragleave = () => st.classList.remove("drag");
-  st.ondrop = e => { e.preventDefault(); st.classList.remove("drag"); fromFile(e.dataTransfer.files[0]); };
-  window.addEventListener("paste", e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/")); if (it) fromFile(it.getAsFile()); });
+  emptyResult = $("#result").innerHTML;
+  window.addEventListener("hashchange", () => route(true));
+  $(".skip").onclick = event => { event.preventDefault(); $("#app").focus(); };
+  $("#shutter").onclick = () => { imageRequest++; startCamera(); };
+  $("#file").onchange = event => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    fromFile(file);
+  };
+  const stage = $("#stage");
+  stage.ondragover = event => { event.preventDefault(); stage.classList.add("drag"); };
+  stage.ondragleave = () => stage.classList.remove("drag");
+  stage.ondrop = event => {
+    event.preventDefault();
+    stage.classList.remove("drag");
+    fromFile(event.dataTransfer.files[0]);
+  };
+  window.addEventListener("paste", event => {
+    if (activeView !== "scan") return;
+    const file = [...(event.clipboardData?.files || [])].find(item => item.type.startsWith("image/"));
+    if (file) fromFile(file);
+  });
   $("#next").onclick = nextQuestion;
-  renderBinButtons(); renderGuide();
-  try { TEST = await (await fetch("data/test/index.json")).json(); } catch (e) { TEST = []; }
-  $("#samples").innerHTML = TEST.slice(0, 12).map(p => `<button type="button" data-p="${p}" aria-label="Beispielbild ${BINS[p.split("/")[0]].name}"><img src="data/test/${p}" alt="" loading="lazy"></button>`).join("");
-  $("#samples").querySelectorAll("button").forEach(b => b.onclick = () => loadSample(b.dataset.p));
+  renderBinButtons();
+  renderGuide();
   route();
-  const [oa, ob] = await Promise.all([loadA(), loadB()]);
-  if (!oa || !ob) $("#status").textContent = !oa && !ob ? "Die Erkennung konnte nicht geladen werden." : `Modell ${oa ? "B" : "A"} fehlt, es wird nur Modell ${oa ? "A" : "B"} genutzt.`;
-  const test = new URLSearchParams(location.search).get("img"); // Testhilfe: ?img=plastic/plastic131.jpg
-  if (test) loadSample(test.replace(/^data\/test\//, ""));
+  modelsReady = Promise.all([loadA(), loadB()]);
+  try {
+    const response = await fetch("data/test/index.json");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    testImages = (await response.json()).filter(path => /^(cardboard|glass|metal|paper|plastic|trash)\/[\w-]+\.jpg$/.test(path));
+  } catch (error) {
+    console.warn("Testfotos fehlen", error);
+  }
+  renderSamples();
+  nextQuestion();
+  const test = new URLSearchParams(location.search).get("img")?.replace(/^data\/test\//, "");
+  if (testImages.includes(test)) loadScanImage(`data/test/${test}`, test);
 });
