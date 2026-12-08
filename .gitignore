@@ -1,0 +1,12 @@
+# Trainingsbilder und Zusatz-Testsatz werden nicht mitgeliefert (Größe, Lizenz des Zusatzdatensatzes unklar)
+data/train/
+data/test2/
+# Modell-Sicherungen
+models/a-50/
+models/a-2347/
+models/a-tm/
+# nicht genutzte ONNX-Runtime-Varianten (App läuft mit numThreads=1)
+vendor/ort-wasm-simd-threaded.wasm
+vendor/ort-wasm-threaded.wasm
+__pycache__/
+*.pyc

@@ -1,0 +1,66 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Training A – Müller</title><link rel="stylesheet" href="ui/app.css"></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">Müller</a><nav><a href="index.html#info">Zurück zur App</a><a href="evaluate.html">Vergleich A und B</a></nav></div></header>
+<main class="wrap"><section><h1>Version A trainieren</h1>
+<p class="lead">Teachable-Machine-Bibliothek, Bilder aus <code>data/train</code> (TrashNet und Garbage Classification, ohne die Testbilder). Optionen per URL: <code>?alpha=1&amp;ep=15&amp;dense=256&amp;ft=1&amp;minutes=25&amp;unfreeze=40</code> (ft=1 trainiert zusätzlich die letzten Schichten des MobileNets mit Augmentierung). Eigene Fotos legst du als <code>data/train/&lt;klasse&gt;/*.jpg</code> ab und trägst sie in <code>data/train/index.json</code> ein.</p></section>
+<div class="card"><button class="btn primary" id="go">Training starten</button><progress id="pr" max="1" value="0" style="width:100%;margin-top:14px"></progress><pre id="log" style="color:var(--mute);white-space:pre-wrap;font-size:13px"></pre></div></main>
+<script src="vendor/tf.min.js"></script><script src="vendor/teachablemachine-image.min.js"></script><script src="ui/classes.js"></script>
+<script>
+const Q=new URLSearchParams(location.search),CL=window.CLASSES,EP=+(Q.get("ep")||30),ALPHA=+(Q.get("alpha")||0.35),MAX=+(Q.get("max")||1e9),FLIP=Q.get("flip")==="1",FLIPC=Q.get("flipc")||"",DENSE=+(Q.get("dense")||100),log=m=>{document.querySelector("#log").textContent+=m+"\n";if(location.search.includes("auto"))fetch("/__log?m="+encodeURIComponent(m)).catch(()=>{})};
+window.onerror=(m)=>log("JS-Fehler: "+m);window.onunhandledrejection=e=>log("Promise-Fehler: "+(e.reason&&e.reason.message||e.reason));
+const crop224=(img,flip)=>{const c=document.createElement("canvas");c.width=c.height=224;const x=c.getContext("2d"),s=Math.min(img.width,img.height);if(flip){x.translate(224,0);x.scale(-1,1)}x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,224,224);return c};// mittig quadratisch wie Teachable Machine
+const load=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
+
+// ---------- Fine-Tuning: letzte MobileNet-Schichten mittrainieren, mit Augmentierung ----------
+async function finetune(t,files){
+ const K=+(Q.get("unfreeze")||40),MIN=+(Q.get("minutes")||25),LR0=+(Q.get("lr")||1e-4),BS=+(Q.get("bs")||16),MX=+(Q.get("ftmax")||1e9);
+ const S=224,rng=()=>Math.random();
+ // Daten laden: mittig quadratisch, 240 px, als ImageBitmap im Speicher
+ const items=[];for(const c of CL){let k=0;for(const f of files[c]){if(k++>=MX)break;items.push({y:CL.indexOf(c),u:"data/train/"+c+"/"+f})}}
+ for(let i=items.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+ const nVal=Math.floor(items.length*0.05),val=items.slice(0,nVal),tr=items.slice(nVal);
+ const OV=Q.get("over")||"";if(OV){const [oc,om]=OV.split(":");const extra=tr.filter(it=>CL[it.y]===oc);for(let r=1;r<+om;r++)tr.push(...extra);log("FT: "+oc+" x"+om+" ("+extra.length+" Bilder)")}
+ const bm=async it=>{const img=await load(it.u),s=Math.min(img.width,img.height);it.b=await createImageBitmap(img,(img.width-s)/2,(img.height-s)/2,s,s,{resizeWidth:240,resizeHeight:240,resizeQuality:"medium"})};
+ let n=0;for(const it of items){await bm(it);if(++n%500==0)log("FT: "+n+"/"+items.length+" Bilder im Speicher")}
+ const cv=document.createElement("canvas");cv.width=cv.height=S;const cx=cv.getContext("2d");
+ const draw=(b,aug)=>{cx.setTransform(1,0,0,1,0,0);cx.filter="none";cx.clearRect(0,0,S,S);
+  if(!aug){cx.drawImage(b,8,8,224,224,0,0,S,S);return}
+  const sc=0.65+0.35*rng(),w=240*sc,x0=rng()*(240-w),y0=rng()*(240-w);
+  cx.translate(S/2,S/2);cx.rotate((rng()-0.5)*0.7);if(rng()<0.5)cx.scale(-1,1);cx.translate(-S/2,-S/2);
+  cx.filter="brightness("+(0.75+0.5*rng())+") contrast("+(0.75+0.5*rng())+") saturate("+(0.7+0.6*rng())+")";
+  cx.drawImage(b,x0,y0,w,w,0,0,S,S)};
+ const batch=(list,aug)=>tf.tidy(()=>{const xs=list.map(it=>{draw(it.b,aug);return tf.browser.fromPixels(cv)});
+  return [tf.stack(xs).toFloat().div(127).sub(1),tf.oneHot(tf.tensor1d(list.map(i=>i.y),"int32"),CL.length).toFloat()]});
+ // Schichten freigeben (BatchNorm bleibt eingefroren)
+ const inner=t.truncatedModel.layers[0],L=inner.layers;let free=0;
+ L.forEach((l,i)=>{const on=i>=L.length-K&&l.getClassName()!=="BatchNormalization";l.trainable=on;if(on)free++});
+ log("FT: "+free+" von "+L.length+" Schichten werden mittrainiert, "+tr.length+" Train / "+val.length+" Val");
+ const evalVal=()=>{let ok=0;for(let i=0;i<val.length;i+=32){const part=val.slice(i,i+32);const [x,y]=batch(part,false);const p=tf.tidy(()=>t.model.predict(x).argMax(1).dataSync());part.forEach((it,k)=>ok+=p[k]===it.y);x.dispose();y.dispose()}return ok/val.length};
+ log("FT: Val-Genauigkeit vorher "+evalVal().toFixed(3));
+ let E=null,t0=Date.now(),ep=0;const mk=lr=>{t.model.compile({optimizer:tf.train.adam(lr),loss:"categoricalCrossentropy",metrics:["accuracy"]})};
+ while(true){
+  const lr=E?LR0*(0.05+0.95*0.5*(1+Math.cos(Math.PI*ep/E))):LR0;mk(lr);
+  for(let i=tr.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[tr[i],tr[j]]=[tr[j],tr[i]]}
+  let ls=0,ac=0,nb=0,te=Date.now();
+  for(let i=0;i+BS<=tr.length;i+=BS){const [x,y]=batch(tr.slice(i,i+BS),true);const r=await t.model.trainOnBatch(x,y);x.dispose();y.dispose();ls+=r[0];ac+=r[1];nb++;
+   if(nb%50==0){log("FT Epoche "+(ep+1)+" Batch "+nb+" loss "+(ls/nb).toFixed(3)+" acc "+(ac/nb).toFixed(3));document.querySelector("#pr").value=Math.min(1,(Date.now()-t0)/(MIN*60000))}await tf.nextFrame()}
+  ep++;const tEp=(Date.now()-te)/1000;
+  log("FT Epoche "+ep+" fertig: loss "+(ls/nb).toFixed(3)+" acc "+(ac/nb).toFixed(3)+" val "+evalVal().toFixed(3)+" lr "+lr.toExponential(1)+" ("+tEp.toFixed(0)+" s)");
+  if(E===null)E=Math.max(2,Math.floor(MIN*60/tEp));
+  if(ep>=E)break;
+ }
+ log("FT: fertig nach "+ep+" Epochen, "+((Date.now()-t0)/60000).toFixed(1)+" min");
+}
+async function train(){if(location.search.includes("cpu")){await tf.setBackend("cpu");log("Backend: CPU")}
+const files=await (await fetch("data/train/index.json")).json();
+const t=await tmImage.createTeachable({tfjsVersion:tf.version.tfjs},{version:2,alpha:ALPHA});t.setLabels(CL);let n=0;
+log("Basismodell geladen ("+tf.getBackend()+")");
+for(const c of CL){const list=files[c].slice(0,MAX);for(const f of list){const img=await load("data/train/"+c+"/"+f);await t.addExample(CL.indexOf(c),crop224(img));n++;if(FLIP||c===FLIPC){await t.addExample(CL.indexOf(c),crop224(img,true));n++}if(n%100<2)log(n+" Beispiele …")}log(c+": "+list.length+" Bilder")}
+log(n+" Bilder geladen, trainiere …");
+await t.train({denseUnits:DENSE,epochs:EP,learningRate:0.001,batchSize:16},{onEpochEnd:(e,l)=>{document.querySelector("#pr").value=(e+1)/EP;log("Epoche "+(e+1)+" acc "+(l.acc||l.categoricalAccuracy||0).toFixed(3))}});
+if(Q.get("ft")==="1")await finetune(t,files);
+if(location.search.includes("auto")){await t.save(tf.io.http("/save/a"),{trainableOnly:false});log("Gespeichert in models/a")}
+else{await t.save("downloads://my-model");log("Modell heruntergeladen – Dateien nach models/a legen.")}
+document.title="DONE"}
+document.querySelector("#go").onclick=()=>train().catch(e=>log("Fehler: "+e));
+if(location.search.includes("auto"))document.querySelector("#go").click();
+</script></body></html>

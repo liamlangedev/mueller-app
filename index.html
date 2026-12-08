@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3a27">
+<link rel="icon" href="ui/logo.svg" type="image/svg+xml">
+<title>Müller – Welche Tonne?</title><link rel="stylesheet" href="ui/app.css"></head>
+<body>
+<a class="sr" href="#app">Zum Inhalt</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#scan"><img src="ui/logo.svg" alt="" width="32" height="32">Müller</a>
+  <nav class="tabs" aria-label="Bereiche">
+    <a href="#scan" data-tab="scan">Scannen</a><a href="#quiz" data-tab="quiz">Quiz</a>
+    <a href="#guide" data-tab="guide">Tonnen</a><a href="#info" data-tab="info">Über</a>
+  </nav>
+</div></header>
+
+<main id="app">
+
+<section class="view" id="scan" aria-labelledby="h-scan">
+  <div class="band"><div class="wrap"><h1 id="h-scan">Welche Tonne?</h1>
+  <p class="lead">Fotografiere ein Teil, die App zeigt dir die Tonne. Regeln für <span id="place"></span> – im Zweifel gilt dein Abfallkalender.</p></div></div>
+  <div class="wrap body">
+  <div class="scan">
+    <div>
+      <div class="stage" id="stage">
+        <div class="ph"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><br>Foto aufnehmen oder Bild hierher ziehen</div>
+        <div class="frame"></div>
+        <div class="busy" role="status">Wird erkannt …</div>
+      </div>
+      <div class="controls">
+        <button class="btn primary grow" id="shutter"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Kamera öffnen</span></button>
+        <label class="btn"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Bild wählen<input id="file" type="file" accept="image/*" class="sr"></label>
+      </div>
+      <p class="status" id="status"></p>
+      <p class="samples-h">Kein Müll zur Hand? Beispiel antippen:</p>
+      <div class="samples" id="samples"></div>
+    </div>
+    <div class="result" id="result" aria-live="polite">
+      <div class="empty"><b>Noch kein Foto</b>Halte das Teil vor einen ruhigen Hintergrund, so dass es den Rahmen ausfüllt.</div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<section class="view" id="quiz" aria-labelledby="h-quiz">
+  <div class="band"><div class="wrap"><h1 id="h-quiz">Quiz</h1>
+  <p class="lead">Wohin gehört das? Danach siehst du, was die beiden Modelle gesagt hätten.</p></div></div>
+  <div class="wrap body">
+  <div class="quiz">
+    <div><div class="qimg" id="qimg"><img alt=""></div>
+      <p class="score" id="score">Noch keine Antwort</p></div>
+    <div><div class="binpick" id="binpick"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <button class="btn primary" id="next" hidden style="margin-top:16px">Nächstes Teil</button></div>
+  </div>
+  </div>
+</section>
+
+<section class="view" id="guide" aria-labelledby="h-guide">
+  <div class="band"><div class="wrap"><h1 id="h-guide">Tonnen</h1>
+  <p class="lead">Was in welche Tonne gehört. Bioabfall, Batterien und Elektrogeräte erkennt die App nicht: dafür gibt es die Biotonne, Sammelboxen im Supermarkt und den Wertstoffhof.</p></div></div>
+  <div class="wrap body">
+  <div class="guide" id="guidegrid"></div>
+  </div>
+</section>
+
+<section class="view" id="info" aria-labelledby="h-info">
+  <div class="band"><div class="wrap"><h1 id="h-info">Über Müller</h1>
+    <p class="lead">Ein Schulprojekt: Bilderkennung für Mülltrennung, in zwei Versionen gebaut und verglichen.</p></div></div>
+  <div class="wrap body"><div class="about">
+
+    <h3>Problem</h3>
+    <p>Viele Verpackungen landen in der falschen Tonne. Das erschwert das Recycling. Wer zum ersten Mal selbst trennt, kennt die Regeln oft nicht und schlägt sie auch nicht nach – vor allem, weil sie je nach Landkreis anders sind.</p>
+
+    <h3>Für wen</h3>
+    <p><b>Jonas, 19</b>, Azubi, wohnt seit drei Monaten in einer WG. Er will es richtig machen, aber beim Joghurtbecher mit Aludeckel oder beim Pizzakarton weiß er es nicht. Googeln dauert ihm zu lang, also landet es im Restmüll.</p>
+    <ul>
+      <li><b>Bedürfnis:</b> schnelle, eindeutige Antwort direkt am Mülleimer.</li>
+      <li><b>Hürden:</b> Regeln sind lokal verschieden, Infotexte sind lang, kein Anreiz zum Lernen.</li>
+    </ul>
+
+    <h3>Warum eine App</h3>
+    <p>Das Handy ist beim Wegwerfen ohnehin in der Hand. Ein Foto ist schneller als eine Suche, und das Quiz hilft, die Regeln mit der Zeit selbst zu können.</p>
+
+    <h3>Grenzen</h3>
+    <ul>
+      <li>Kennt nur sechs Klassen (Pappe, Papier, Glas, Plastik, Metall, Restmüll) und wählt immer eine davon – auch bei Batterien oder Essensresten.</li>
+      <li>Trainiert mit Fotos einzelner Teile auf hellem Hintergrund. Fotos aus einer vollen Küche sind schwerer.</li>
+      <li>Verbundstoffe wie Joghurtbecher mit Deckel erkennt sie nur als eine Sache.</li>
+      <li>Örtliche Regeln (z. B. Wertstofftonne statt Gelber Sack) gehen vor.</li>
+    </ul>
+
+    <h3>Annahmen, die wir prüfen</h3>
+    <ul>
+      <li>Junge Leute trennen falsch, weil sie die Regeln nicht kennen – nicht aus Faulheit. <i>Prüfung: Umfrage in der Klasse.</i></li>
+      <li>Ein Foto ist schneller als Nachschlagen. <i>Prüfung: fünf Personen sortieren je zehn Teile mit und ohne App, Zeit stoppen.</i></li>
+    </ul>
+
+    <h3>Die zwei Modelle</h3>
+    <p><b>Version A</b> ist ein eigenes Modell, trainiert mit Teachable Machine auf Fotos aus dem TrashNet-Datensatz. <b>Version B</b> ist ein fertiges, vortrainiertes Modell (MobileNetV2). Beide schauen sich jedes Foto an, die Antwort ist der Mittelwert. Version B erkennt Fotos auf hellem Hintergrund sehr gut (95 %), bricht bei alltäglicheren Fotos aber ein (61 %). Version A hat beides gesehen (77 % und 92 %). Zusammen sind sie am stabilsten (86 % und 93 %).</p>
+    <p><a href="evaluate.html">Vergleich von A und B auf 180 Testbildern</a></p>
+
+    <div class="sources">
+      Datensatz: <a href="https://huggingface.co/datasets/garythung/trashnet">TrashNet</a> (Yang &amp; Thung), MIT-Lizenz, 2.527 Fotos.<br>
+      Zusätzliche Trainingsfotos: Garbage Classification, 10 Klassen, über den Hugging-Face-Mirror <a href="https://huggingface.co/datasets/Dhurgananth/waste-garbage-management-dataset">Dhurgananth/waste-garbage-management-dataset</a> (dort als MIT angegeben, die Originallizenz konnten wir nicht prüfen). Genutzt wurden 6 der 10 Klassen.<br>
+      Version A: <a href="https://teachablemachine.withgoogle.com/">Teachable Machine</a>-Bibliothek von Google, Apache-2.0.<br>
+      Version B: <a href="https://huggingface.co/Raisingspree/trashnet-mobilenetv2-sbd">Raisingspree/trashnet-mobilenetv2-sbd</a>, MIT-Lizenz.<br>
+      Fotos werden nur auf deinem Gerät ausgewertet und nicht hochgeladen.
+    </div>
+  </div></div>
+</section>
+</main>
+
+<nav class="bottombar" aria-label="Bereiche">
+  <a href="#scan" data-tab="scan"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scannen</a>
+  <a href="#quiz" data-tab="quiz"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Quiz</a>
+  <a href="#guide" data-tab="guide"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Tonnen</a>
+  <a href="#info" data-tab="info"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Über</a>
+</nav>
+
+<script src="vendor/tf.min.js"></script>
+<script src="vendor/teachablemachine-image.min.js"></script>
+<script src="vendor/ort.min.js"></script>
+<script src="ui/classes.js"></script>
+<script src="ui/app.js"></script>
+</body></html>

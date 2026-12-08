@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1280px;height:360px;font-family:system-ui,"Noto Sans",sans-serif;background:linear-gradient(135deg,#0b3a27,#0e4a32 60%,#116243);color:#fff;position:relative;overflow:hidden}
+.wrap{position:absolute;left:80px;top:78px}.row{display:flex;align-items:center;gap:22px}
+.row img{width:92px;height:92px;border-radius:24px;box-shadow:0 14px 40px -10px #0008}
+h1{font-size:84px;letter-spacing:-.03em;font-weight:850}
+p{font-size:30px;color:#c5dccf;margin-top:20px;font-weight:500}p b{color:#fff}
+.bins{position:absolute;right:70px;bottom:56px;display:flex;gap:18px;align-items:flex-end}
+.bins svg{width:78px}.bins svg:nth-child(2){width:88px}.bins svg:nth-child(3){width:96px}.bins svg:nth-child(4){width:84px}
+.stripe{position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(90deg,#facc15 0 25%,#3b82f6 25% 50%,#22c55e 50% 75%,#9ca3af 75%)}
+</style><body>
+<div class="wrap"><div class="row"><img src="../ui/logo.svg"><h1>Müller</h1></div>
+<p>Foto machen. <b>Richtige Tonne wissen.</b></p></div>
+<div class="bins" id="b"></div><div class="stripe"></div>
+<script>
+const bin=c=>`<svg viewBox="0 0 64 72"><rect x="24" y="2" width="16" height="7" rx="3" fill="none" stroke="${c}" stroke-width="3"/><rect x="5" y="9" width="54" height="10" rx="3" fill="${c}"/><path d="M10 21h44l-4 45a5 5 0 0 1-5 4H19a5 5 0 0 1-5-4z" fill="${c}"/><path d="M24 30v30M32 30v30M40 30v30" stroke="#000" stroke-opacity=".2" stroke-width="3" stroke-linecap="round"/></svg>`;
+document.getElementById("b").innerHTML=["#facc15","#3b82f6","#22c55e","#9ca3af"].map(bin).join("")
+</script>
