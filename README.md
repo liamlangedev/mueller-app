@@ -4,7 +4,7 @@
 
 Foto von einem Müllstück machen, die App zeigt die passende Tonne. Zwei Modelle schauen sich jedes Foto an. Ihr Mittelwert ist die Antwort, beide Einzelergebnisse stehen darunter.
 
-- **Version A:** eigenes Modell mit Teachable Machine, trainiert auf rund 7.700 Fotos aus TrashNet und einem Zusatzdatensatz.
+- **Version A:** eigenes Modell mit Teachable Machine, trainiert auf rund 7.700 Fotos aus TrashNet und einem Zusatzdatensatz. Die letzten 40 Schichten des Basisnetzes sind zusätzlich feinabgestimmt.
 - **Version B:** vortrainiertes MobileNetV2 (`Raisingspree/trashnet-mobilenetv2-sbd`) als ONNX.
 
 Alles läuft im Browser. Fotos verlassen das Gerät nicht.
@@ -28,16 +28,16 @@ Beide Testsätze haben je 180 Fotos (30 pro Klasse). Keines war im Training von 
 
 | | Satz 1 (TrashNet) | Satz 2 (vielfältige Hintergründe) |
 |---|---|---|
-| Version A | 77,2 % | 92,2 % |
+| Version A | 83,9 % | 92,8 % |
 | Version B | 95,0 % | 61,1 % |
-| A + B gemittelt | 85,6 % | 92,8 % |
+| A + B gemittelt | 95,0 % | 94,4 % |
 
-Die Antwort der App ist der Mittelwert, weil er über beide Sätze am stabilsten ist. Die Vorbehalte dazu stehen auf der Seite „Vergleich“ (`evaluate.html`). Kurz: B kennt Satz 1 möglicherweise aus seinem Training, und Satz 2 stammt aus einer Quelle, die teilweise in A's Training steckt.
+Die Antwort der App ist der Mittelwert, weil er über beide Sätze am besten ist. Die Vorbehalte dazu stehen auf der Seite „Vergleich“ (`evaluate.html`). Kurz: B kennt Satz 1 möglicherweise aus seinem Training, und Satz 2 stammt aus einer Quelle, die teilweise in A's Training steckt.
 
 ## Grenzen
 
 - Kennt nur sechs Klassen und wählt immer eine, auch bei Batterien oder Essensresten.
-- Restmüll ist schwach erkannt (A auf Satz 1: 12 von 30).
+- Restmüll ist bei A auf Satz 1 noch am schwächsten (18 von 30).
 - Regeln unterscheiden sich je Landkreis. Im Zweifel gilt der Abfallkalender.
 
 ## Aufbau

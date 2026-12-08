@@ -70,7 +70,7 @@ async function classify(src) {
 }
 
 // Hauptantwort = Mittelwert beider Modelle. Im Test war das über beide Testsätze am stabilsten
-// (A allein 77 / 92 %, B allein 95 / 61 %, Mittelwert 86 / 93 %).
+// (A allein 84 / 93 %, B allein 95 / 61 %, Mittelwert 95 / 94 %).
 function renderResult(a, b) {
   const all = combine(a, b);
   if (!all) { $("#result").innerHTML = '<p class="warn">Die Erkennung konnte nicht geladen werden. Lade die Seite neu.</p>'; return; }
