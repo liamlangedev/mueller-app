@@ -32,7 +32,9 @@ async function finetune(t,files){
   return [tf.stack(xs).toFloat().div(127).sub(1),tf.oneHot(tf.tensor1d(list.map(i=>i.y),"int32"),CL.length).toFloat()]});
  // Schichten freigeben (BatchNorm bleibt eingefroren)
  const inner=t.truncatedModel.layers[0],L=inner.layers;let free=0;
- L.forEach((l,i)=>{const on=i>=L.length-K&&l.getClassName()!=="BatchNormalization";l.trainable=on;if(on)free++});
+ L.forEach((l,i)=>{const bn=l.getClassName()==="BatchNormalization";const on=i>=L.length-K&&!bn;l.trainable=on;if(on)free++;
+  // BatchNorm bleibt im Inferenzmodus: gespeicherte Mittelwerte, keine Batch-Statistik, keine Updates (sonst passt Training nicht zur Auswertung)
+  if(bn&&!l.__fixed){const orig=l.call.bind(l);l.call=(x,kw)=>orig(x,Object.assign({},kw,{training:false}));l.__fixed=true}});
  log("FT: "+free+" von "+L.length+" Schichten werden mittrainiert, "+tr.length+" Train / "+val.length+" Val");
  const evalVal=()=>{let ok=0;for(let i=0;i<val.length;i+=32){const part=val.slice(i,i+32);const [x,y]=batch(part,false);const p=tf.tidy(()=>t.model.predict(x).argMax(1).dataSync());part.forEach((it,k)=>ok+=p[k]===it.y);x.dispose();y.dispose()}return ok/val.length};
  log("FT: Val-Genauigkeit vorher "+evalVal().toFixed(3));

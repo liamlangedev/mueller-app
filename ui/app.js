@@ -167,7 +167,6 @@ function route() {
 
 window.addEventListener("DOMContentLoaded", async () => {
   if (!$("#app")) return; // evaluate.html nutzt nur die Modellfunktionen
-  $("#place").textContent = LOCAL.place;
   window.addEventListener("hashchange", route);
   $("#shutter").onclick = startCamera;
   $("#file").onchange = e => fromFile(e.target.files[0]);

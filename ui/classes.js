@@ -25,9 +25,3 @@ window.BINS = {
   metal:     { name: "Metall",         type: "gelb", tip: "Dosen und Deckel. Alufolie zu einer Kugel knüllen." },
   trash:     { name: "Restmüll",       type: "rest", tip: "Wenn's nirgends sonst passt. Im Zweifel lieber hier als falsch im Gelben Sack." },
 };
-
-// Lokalbezug: eigene Gemeinde eintragen (erscheint oben in der App).
-window.LOCAL = {
-  place: "Deine Gemeinde",
-  note: "Regeln je Landkreis – im Zweifel gilt dein Abfallkalender",
-};
