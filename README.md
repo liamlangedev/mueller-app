@@ -18,6 +18,10 @@ python3 server.py
 
 Kamera und Bildauswahl funktionieren nur über `localhost` oder HTTPS.
 
+## Die Tonnen
+
+![Tonnen-Übersicht mit Regeln](docs/screenshot-tonnen.png)
+
 ## Ergebnisse
 
 Beide Testsätze haben je 180 Fotos (30 pro Klasse). Keines war im Training von A.
