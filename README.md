@@ -1,55 +1,73 @@
-<p align="center"><img src="docs/banner.png" alt="Müller – Foto machen. Richtige Tonne wissen."></p>
+# Müller · Welche Tonne?
 
-# Müller
+**Fotografiere ein Abfallstück und finde heraus, in welche Tonne es gehört.** Müller ist ein Schulprojekt zur Mülltrennung und Bilderkennung. Die Modelle laufen direkt im Browser; deine Fotos werden nicht hochgeladen.
 
-Foto von einem Müllstück machen, die App zeigt die passende Tonne. Zwei Modelle schauen sich jedes Foto an. Ihr Mittelwert ist die Antwort, beide Einzelergebnisse stehen darunter.
+[**App öffnen**](https://liamlangedev.github.io/mueller-app/) · [Quiz spielen](https://liamlangedev.github.io/mueller-app/#quiz) · [Tonnen-Guide lesen](https://liamlangedev.github.io/mueller-app/#guide) · [Modellvergleich ansehen](https://liamlangedev.github.io/mueller-app/evaluate.html)
 
-- **Version A:** eigenes Modell mit Teachable Machine, trainiert auf rund 7.700 Fotos aus TrashNet und einem Zusatzdatensatz. Die letzten 60 Schichten des Basisnetzes sind zusätzlich feinabgestimmt, mit Restmüll doppelt gewichtet.
-- **Version B:** vortrainiertes MobileNetV2 (`Raisingspree/trashnet-mobilenetv2-sbd`) als ONNX.
+[![Pages](https://github.com/liamlangedev/mueller-app/actions/workflows/pages.yml/badge.svg?branch=main&event=push)](https://github.com/liamlangedev/mueller-app/actions/workflows/pages.yml) [![MIT](https://img.shields.io/badge/license-MIT-385b35)](LICENSE)
 
-Alles läuft im Browser. Fotos verlassen das Gerät nicht.
+<a href="https://liamlangedev.github.io/mueller-app/">
+  <img src="https://raw.githubusercontent.com/liamlangedev/mueller-app/main/docs/scanner.webp" width="1060" alt="Müller im Browser: großer Schriftzug Welche Tonne?, Kameraschaltfläche und eine zerdrückte Dose als Scan-Beispiel">
+</a>
 
-## Starten
+## Was kann Müller?
+
+- **Scannen:** Foto aufnehmen, Bild auswählen, einfügen oder hineinziehen. Die App zeigt eine Tonnenempfehlung und die Ergebnisse beider Modelle.
+- **Üben:** Im Quiz ein Testfoto einer Tonne zuordnen und die Antwort mit den Modellen vergleichen.
+- **Nachschlagen:** Der Tonnen-Guide zeigt für Papier, Verpackungen, Altglas und Restmüll Beispiele und typische Fehlwürfe.
+
+<details>
+<summary>Vorschau: Tonnen-Guide</summary>
+
+<img src="https://raw.githubusercontent.com/liamlangedev/mueller-app/main/docs/guide.webp" width="1060" alt="Tonnen-Guide mit den Übersichten für Gelbe Tonne, Papiertonne, Altglas und Restmüll">
+
+</details>
+
+> Die App erkennt sechs Klassen: Pappe, Papier, Glas, Plastik, Metall und Restmüll. Für Batterien und Elektrogeräte ist der Scan nicht geeignet. Essensreste zeigt die App als Restmüll an, auch wenn bei dir die Biotonne gilt. Im Zweifel gelten die Regeln deiner Kommune.
+
+## Lokal starten
+
+Du brauchst Python 3 und einen Browser. Es gibt keine npm-Installation und keinen API-Schlüssel.
 
 ```bash
-python3 server.py
-# dann http://localhost:8081 öffnen
+git clone https://github.com/liamlangedev/mueller-app.git
+cd mueller-app
+python3 -m http.server 8081 --bind 127.0.0.1
 ```
 
-Kamera und Bildauswahl funktionieren nur über `localhost` oder HTTPS.
+Öffne anschließend [localhost:8081](http://localhost:8081). Kamera-Zugriff setzt `localhost` oder HTTPS voraus. Die veröffentlichte Demo ist statisch; das lokale Trainingswerkzeug benötigt zusätzliche Daten.
 
-## Die Tonnen
+## Wie funktioniert die Erkennung?
 
-![Tonnen-Übersicht mit Regeln](docs/screenshot-tonnen.png)
+| Modell | Ansatz |
+| --- | --- |
+| **A** | Eigenes Teachable-Machine-Modell, auf rund 12.500 Fotos aus TrashNet und drei Zusatzdatensätzen trainiert (Essensreste zählen als Restmüll). Die letzten 60 Schichten wurden feinabgestimmt. |
+| **B** | Vortrainiertes MobileNetV2 als ONNX-Modell (`Raisingspree/trashnet-mobilenetv2-sbd`). |
+| **A + B** | Die App mittelt die Wahrscheinlichkeiten pro Klasse und ordnet die führende Klasse einer Tonne zu. |
 
-## Ergebnisse
+### Dokumentierte Testergebnisse
 
-Beide Testsätze haben je 180 Fotos (30 pro Klasse). Keines war im Training von A.
+Klassen-Genauigkeit auf drei Testsätzen (30 Fotos pro Klasse). Keines der Testfotos war im Training von A:
 
-| | Satz 1 (TrashNet) | Satz 2 (vielfältige Hintergründe) |
-|---|---|---|
-| Version A | 83,9 % | 93,3 % |
-| Version B | 95,0 % | 61,1 % |
-| A + B gemittelt | 95,0 % | 93,9 % |
+| Modell | Satz 1: TrashNet (im Repo) | Satz 2: vielfältige Hintergründe | Satz 3: Recycling-Fotos |
+| --- | ---: | ---: | ---: |
+| A | 81,1 % | 93,3 % | 81,3 % |
+| B | 95,0 % | 61,1 % | 35,3 % |
+| **A + B** | **91,7 %** | **93,3 %** | **76,7 %** |
 
-Die Antwort der App ist der Mittelwert, weil er über beide Sätze am besten ist. Die Vorbehalte dazu stehen auf der Seite „Vergleich“ (`evaluate.html`). Kurz: B kennt Satz 1 möglicherweise aus seinem Training, und Satz 2 stammt aus einer Quelle, die teilweise in A's Training steckt.
+Bei der **Tonne** (richtige Tonne, auch bei falscher Klasse) liegt A + B bei 93,9 %, 97,8 % und 83,3 %.
 
-## Grenzen
+Kleine Testsätze und mögliche Überschneidungen mit Trainingsdaten begrenzen die Aussagekraft: B wurde mit TrashNet trainiert, und Testsatz 2 und 3 stammen zum Teil aus denselben Quellen wie As Trainingsdaten. Auf Satz 3 zieht B den Mittelwert nach unten, weil es dort viele Fehler macht. Die Tabelle misst die richtige **Klasse**, nicht die Trefferquote unter beliebigen Alltagsbedingungen. Der [Modellvergleich](https://liamlangedev.github.io/mueller-app/evaluate.html) zeigt zusätzlich die Tonnen-Genauigkeit.
 
-- Kennt nur sechs Klassen und wählt immer eine, auch bei Batterien oder Essensresten.
-- Restmüll ist bei A auf Satz 1 noch am schwächsten (20 von 30).
-- Regeln unterscheiden sich je Landkreis. Im Zweifel gilt der Abfallkalender.
+## Projektstruktur und Beiträge
 
-## Aufbau
+| Pfad | Inhalt |
+| --- | --- |
+| [`index.html`](index.html), [`ui/`](ui/) | Scan, Quiz, Guide und Projektinformationen |
+| [`evaluate.html`](evaluate.html), [`train.html`](train.html) | Modellvergleich und lokales Trainingswerkzeug |
+| [`models/`](models/), [`vendor/`](vendor/) | Modelle und lokal ausgelieferte Browser-Bibliotheken |
+| [`data/test/`](data/test/), [`scripts/`](scripts/) | Testfotos, Datensatz-Hilfen und statischer Build |
 
-```
-index.html        App (Scannen, Quiz, Tonnen, Über)
-evaluate.html     Vergleich A und B
-train.html        Training von Version A im Browser
-ui/               Styles, Logik, Tonnen-Daten
-models/a, b/      Modelle
-data/test/        Testsatz 1 (TrashNet)
-scripts/          Aufteilung der Daten
-```
+Fehler oder Ideen kannst du über die [Issue-Vorlagen](https://github.com/liamlangedev/mueller-app/issues/new/choose) melden. Hinweise zum Testen und Einreichen findest du in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Die Trainingsbilder liegen nicht im Repo. Die Herkunft steht in [THIRD_PARTY.md](THIRD_PARTY.md). Lizenz: [MIT](LICENSE) für den Code.
+**Lizenz:** Der Code steht unter der [MIT-Lizenz](LICENSE). Herkunft und Lizenzen der Modelle, Fotos, Schriften und Bibliotheken stehen in [THIRD_PARTY.md](THIRD_PARTY.md).

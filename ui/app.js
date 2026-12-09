@@ -56,17 +56,39 @@ const binOf = label => BIN_TYPES[BINS[label].type];
 // =====================================================================
 // Scannen
 // =====================================================================
-let stream = null, runId = 0;
-function setStage(el) { const s = $("#stage"); s.querySelectorAll("img,video,canvas,.ph").forEach(x => x.remove()); s.prepend(el); }
+let stream = null, runId = 0, cameraRequest = 0, imageRequest = 0, modelsReady;
+let modelNotice = "";
+function setStage(el, mode, caption) {
+  const preview = $("#preview");
+  preview.querySelector(".ph,video,canvas")?.remove();
+  preview.prepend(el);
+  $("#stage-mode").textContent = mode;
+  $("#stage-caption").textContent = caption;
+}
 
 async function classify(src) {
-  const c = toCanvas(src); stopCamera(); setStage(c);
+  const c = toCanvas(src);
+  stopCamera(false);
+  $("#status").textContent = modelNotice;
+  $("#result").replaceChildren();
+  setStage(c, "Aufnahme", "Bild hierher ziehen");
   $("#stage").classList.add("working");
-  const run = ++runId, [a, b] = await Promise.all([predictA(c), predictB(c)]);
-  if (run !== runId) return; // inzwischen neues Foto
-  $("#stage").classList.remove("working"); renderResult(a, b);
-  navigator.vibrate?.(20);
-  if (matchMedia("(max-width:860px)").matches) $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
+  const run = ++runId;
+  try {
+    await modelsReady;
+    if (run !== runId) return;
+    const [a, b] = await Promise.all([predictA(c), predictB(c)]);
+    if (run !== runId) return;
+    renderResult(a, b);
+    if ($("#scan").classList.contains("on")) {
+      const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+      $("#result").scrollIntoView({ behavior, block: "nearest" });
+    }
+  } catch {
+    if (run === runId) $("#result").innerHTML = '<p class="warn">Die Auswertung ist fehlgeschlagen. Versuche ein anderes Bild.</p>';
+  } finally {
+    if (run === runId) $("#stage").classList.remove("working");
+  }
 }
 
 // Hauptantwort = Mittelwert beider Modelle. Im Test war das über beide Testsätze am stabilsten
@@ -102,19 +124,62 @@ function renderResult(a, b) {
 }
 
 async function startCamera() {
-  if (stream) return classify($("#stage video"));
+  if (stream) return classify($("#preview video"));
+  imageRequest++;
+  const request = ++cameraRequest;
+  const shutter = $("#shutter");
+  shutter.disabled = true;
+  let acquired;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-    const v = document.createElement("video"); v.srcObject = stream; v.playsInline = true; v.muted = true; await v.play();
-    setStage(v); $("#stage").classList.add("live"); $("#shutter span").textContent = "Foto aufnehmen";
-  } catch (e) { $("#status").textContent = "Kein Zugriff auf die Kamera. Wähle stattdessen ein Bild."; }
+    acquired = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    if (request !== cameraRequest) return;
+    const v = document.createElement("video");
+    v.srcObject = acquired; v.playsInline = true; v.muted = true;
+    await v.play();
+    if (request !== cameraRequest) return;
+    stream = acquired;
+    runId++;
+    $("#stage").classList.remove("working");
+    $("#result").replaceChildren();
+    $("#status").textContent = modelNotice;
+    setStage(v, "Kamera aktiv", "Teil im Rahmen platzieren");
+    shutter.querySelector("span").textContent = "Foto aufnehmen";
+  } catch {
+    if (request === cameraRequest) $("#status").textContent = "Kein Zugriff auf die Kamera. Wähle stattdessen ein Bild.";
+  } finally {
+    if (acquired !== stream) acquired?.getTracks().forEach(track => track.stop());
+    if (request === cameraRequest) shutter.disabled = false;
+  }
 }
-function stopCamera() {
-  stream?.getTracks().forEach(t => t.stop()); stream = null;
-  $("#stage")?.classList.remove("live"); const s = $("#shutter span"); if (s) s.textContent = "Kamera öffnen";
+function stopCamera(keepFrame = true) {
+  cameraRequest++;
+  if (stream) {
+    const video = $("#preview video");
+    if (keepFrame && video?.videoWidth) setStage(toCanvas(video), "Standbild", "Bild hierher ziehen");
+    stream.getTracks().forEach(t => t.stop()); stream = null;
+  }
+  $("#shutter").disabled = false;
+  $("#shutter span").textContent = "Kamera öffnen";
 }
-function fromFile(f) { if (!f || !f.type.startsWith("image/")) return; const i = new Image(); i.onload = () => classify(i); i.src = URL.createObjectURL(f); }
-function loadSample(p) { const i = new Image(); i.onload = () => classify(i); i.src = "data/test/" + p; }
+function fromFile(f) {
+  if (!f) return;
+  if (!f.type.startsWith("image/")) { $("#status").textContent = "Bitte wähle eine Bilddatei."; return; }
+  scanImage(URL.createObjectURL(f), true);
+}
+function scanImage(url, revoke = false) {
+  const request = ++imageRequest;
+  const image = new Image();
+  image.onload = () => {
+    if (revoke) URL.revokeObjectURL(url);
+    if (request === imageRequest) classify(image);
+  };
+  image.onerror = () => {
+    if (revoke) URL.revokeObjectURL(url);
+    if (request === imageRequest) $("#status").textContent = "Dieses Bild lässt sich nicht öffnen.";
+  };
+  image.src = url;
+}
+function loadSample(path) { scanImage("data/test/" + path); }
 
 // =====================================================================
 // Quiz (Testbilder, die nicht im Training waren)
@@ -123,15 +188,18 @@ let TEST = [];
 const quiz = { i: 0, right: 0, total: 0, streak: 0, done: false };
 function renderBinButtons() {
   $("#binpick").innerHTML = Object.entries(BIN_TYPES).map(([k, b]) =>
-    `<button class="binbtn" data-bin="${k}" style="--c:${b.color}">${binSVG(b.color)}<span><b>${b.label}</b></span></button>`).join("");
+    `<button disabled class="binbtn" data-bin="${k}" style="--c:${b.color}">${binSVG(b.color)}<span><b>${b.label}</b></span></button>`).join("");
   $("#binpick").querySelectorAll("button").forEach(btn => btn.onclick = () => answer(btn.dataset.bin));
 }
 function nextQuestion() {
   if (!TEST.length) return;
   quiz.i = Math.floor(Math.random() * TEST.length); quiz.done = false;
-  const img = $("#qimg img"); img.src = "data/test/" + TEST[quiz.i]; img.alt = "Müllstück";
+  const img = $("#qimg img"), buttons = $("#binpick").querySelectorAll("button");
+  buttons.forEach(b => { b.disabled = true; b.className = "binbtn"; });
   $("#feedback").textContent = ""; $("#next").hidden = true;
-  $("#binpick").querySelectorAll("button").forEach(b => { b.disabled = false; b.className = "binbtn"; });
+  img.onload = () => buttons.forEach(b => { b.disabled = false; });
+  img.onerror = () => { $("#feedback").textContent = "Dieses Bild konnte nicht geladen werden."; $("#next").hidden = false; };
+  img.src = "data/test/" + TEST[quiz.i]; img.alt = "Abfallstück zum Einsortieren";
 }
 async function answer(choice) {
   if (quiz.done) return; quiz.done = true;
@@ -141,18 +209,21 @@ async function answer(choice) {
   $("#score").textContent = `${quiz.right} von ${quiz.total} richtig` + (quiz.streak > 1 ? ` · ${quiz.streak} in Folge` : "");
   $("#feedback").innerHTML = (ok ? "<b>Richtig.</b> " : `<b>Falsch.</b> Das gehört in: ${BIN_TYPES[correct].label}. `) + BINS[cls].tip + '<span class="ai"></span>';
   $("#next").hidden = false; $("#next").focus({ preventScroll: true });
-  const c = toCanvas($("#qimg img")), [a, b] = await Promise.all([predictA(c), predictB(c)]);
+  const ai = $("#feedback .ai");
+  const c = toCanvas($("#qimg img"));
+  await modelsReady;
+  const [a, b] = await Promise.all([predictA(c), predictB(c)]);
   const say = (n, p) => p ? `${n}: ${binOf(p[0].label).label} (${BINS[p[0].label].type === correct ? "richtig" : "falsch"})` : `${n}: –`;
-  const ai = $("#feedback .ai"); if (ai) ai.textContent = "Modelle: " + say("A", a) + ", " + say("B", b);
+  if (ai.isConnected) ai.textContent = "Modelle: " + say("A", a) + ", " + say("B", b);
 }
 
 // =====================================================================
 // Tonnen
 // =====================================================================
 function renderGuide() {
-  $("#binrow").innerHTML = Object.values(BIN_TYPES).map(b => `<a class="binchip" href="#guide" style="--c:${b.color}">${binSVG(b.color)}<span><b>${b.label}</b><small>${b.alt}</small></span></a>`).join("");
-  $("#guidegrid").innerHTML = Object.values(BIN_TYPES).map(b => `
-    <div class="grow-row" style="--c:${b.color}"><div class="name">${binSVG(b.color)}<div><h3 style="margin:0">${b.label}</h3><small>${b.alt}</small></div></div>
+  $("#binrow").innerHTML = Object.entries(BIN_TYPES).map(([key, b]) => `<a class="binchip" href="#guide/${key}" style="--c:${b.color}">${binSVG(b.color)}<span><b>${b.label}</b><small>${b.alt}</small></span></a>`).join("");
+  $("#guidegrid").innerHTML = Object.entries(BIN_TYPES).map(([key, b]) => `
+    <div id="guide-${key}" class="grow-row" style="--c:${b.color}"><div class="name">${binSVG(b.color)}<div><h3 style="margin:0">${b.label}</h3><small>${b.alt}</small></div></div>
       <div><h4>Gehört rein</h4><ul>${b.yes.map(x => `<li>${x}</li>`).join("")}</ul></div>
       <div class="no"><h4>Gehört nicht rein</h4><ul>${b.no.map(x => `<li>${x}</li>`).join("")}</ul></div></div>`).join("");
 }
@@ -161,10 +232,13 @@ function renderGuide() {
 // Navigation
 // =====================================================================
 function route() {
-  const h = (location.hash || "#scan").slice(1), v = ["scan", "quiz", "guide", "info"].includes(h) ? h : "scan";
+  const [h, bin] = location.hash.slice(1).split("/");
+  const v = ["scan", "quiz", "guide", "info"].includes(h) ? h : "scan";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === v));
   document.querySelectorAll("[data-tab]").forEach(a => a.dataset.tab === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  scrollTo(0, 0);
+  const target = v === "guide" && document.getElementById(`guide-${bin}`);
+  if (target) target.scrollIntoView({ block: "start" });
+  else scrollTo(0, 0);
   if (v !== "scan") stopCamera();
   if (v === "quiz" && !$("#qimg img").getAttribute("src")) nextQuestion();
 }
@@ -172,8 +246,11 @@ function route() {
 window.addEventListener("DOMContentLoaded", async () => {
   if (!$("#app")) return; // evaluate.html nutzt nur die Modellfunktionen
   window.addEventListener("hashchange", route);
+  $(".skip").onclick = e => { e.preventDefault(); $("#content").focus(); };
+  modelsReady = Promise.all([loadA(), loadB()]);
+  $("#demo").onclick = () => loadSample("metal/metal100.jpg");
   $("#shutter").onclick = startCamera;
-  $("#file").onchange = e => fromFile(e.target.files[0]);
+  $("#file").onchange = e => { fromFile(e.target.files[0]); e.target.value = ""; };
   const st = $("#stage");
   st.ondragover = e => { e.preventDefault(); st.classList.add("drag"); };
   st.ondragleave = () => st.classList.remove("drag");
@@ -181,12 +258,18 @@ window.addEventListener("DOMContentLoaded", async () => {
   window.addEventListener("paste", e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/")); if (it) fromFile(it.getAsFile()); });
   $("#next").onclick = nextQuestion;
   renderBinButtons(); renderGuide();
-  try { TEST = await (await fetch("data/test/index.json")).json(); } catch (e) { TEST = []; }
-  $("#samples").innerHTML = TEST.slice(0, 12).map(p => `<button type="button" data-p="${p}" aria-label="Beispielbild ${BINS[p.split("/")[0]].name}"><img src="data/test/${p}" alt="" loading="lazy"></button>`).join("");
-  $("#samples").querySelectorAll("button").forEach(b => b.onclick = () => loadSample(b.dataset.p));
   route();
-  const [oa, ob] = await Promise.all([loadA(), loadB()]);
-  if (!oa || !ob) $("#status").textContent = !oa && !ob ? "Die Erkennung konnte nicht geladen werden." : `Modell ${oa ? "B" : "A"} fehlt, es wird nur Modell ${oa ? "A" : "B"} genutzt.`;
+  try { TEST = await (await fetch("data/test/index.json")).json(); } catch { TEST = []; }
+  const samples = LABELS.map(label => TEST.find(path => path.startsWith(label + "/"))).filter(Boolean);
+  $("#samples").innerHTML = samples.map(p => `<button type="button" data-p="${p}"><img src="data/test/${p}" alt=""><span>${BINS[p.split("/")[0]].name}</span></button>`).join("");
+  if (!samples.length) $("#samples").textContent = "Beispielbilder sind gerade nicht verfügbar.";
+  $("#samples").querySelectorAll("button").forEach(b => b.onclick = () => loadSample(b.dataset.p));
+  if ($("#quiz").classList.contains("on")) nextQuestion();
+  const [oa, ob] = await modelsReady;
+  if (!oa || !ob) {
+    modelNotice = !oa && !ob ? "Die Erkennung konnte nicht geladen werden." : `Modell ${oa ? "B" : "A"} fehlt, es wird nur Modell ${oa ? "A" : "B"} genutzt.`;
+    $("#status").textContent = modelNotice;
+  }
   const test = new URLSearchParams(location.search).get("img"); // Testhilfe: ?img=plastic/plastic131.jpg
   if (test) loadSample(test.replace(/^data\/test\//, ""));
 });

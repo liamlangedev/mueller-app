@@ -8,19 +8,19 @@
 .prog{color:var(--mute);font-size:14px;margin-left:12px}
 .notes{max-width:680px;margin-bottom:48px}
 .notes li{margin-bottom:6px}
-</style></head><body>
-<header class="top"><div class="wrap"><a class="brand" href="index.html">Müller</a><nav><a href="index.html#info">Zurück zur App</a><a href="train.html">Version A trainieren</a></nav></div></header>
+</style><link rel="icon" href="ui/logo.svg"></head><body class="lab">
+<header class="top"><div class="wrap"><a class="brand" href="index.html"><img src="ui/logo.svg" alt="">Müller</a><nav><a href="index.html#info">Zurück zur App</a><a href="train.html">Version A trainieren</a></nav></div></header>
 <main class="wrap">
-<h1>Vergleich von Version A und B</h1>
+<h1>Modell<em>vergleich.</em></h1>
 <p class="lead">Beide Modelle bekommen dieselben Testfotos, 30 je Klasse, in zwei Sätzen. Keines dieser Fotos war im Training von Version A.</p>
-<div class="card"><button class="btn primary" id="go">Auswertung starten</button><span class="prog" id="st"></span><div id="out" class="res"></div></div>
+<div class="card"><button class="btn primary" id="go">Auswertung starten</button><span class="prog" id="st" role="status"></span><div id="out" class="res"></div></div>
 <div class="notes">
 <h2>So ist das Ergebnis zu lesen</h2>
 <ul>
 <li><b>Klasse richtig:</b> Das Modell nennt genau die Klasse des Fotos.</li>
 <li><b>Tonne richtig:</b> Die Tonne stimmt, auch wenn die Klasse falsch ist (z. B. Papier statt Pappe – beides Papiertonne). Das zählt für die Nutzer:innen.</li>
 <li><b>A + B gemittelt:</b> Durchschnitt der Wahrscheinlichkeiten beider Modelle. Das ist die Antwort in der App, weil sie über beide Testsätze am stabilsten ist.</li>
-<li><b>Version A:</b> Teachable Machine (MobileNetV2), die letzten 40 Schichten zusätzlich feinabgestimmt, trainiert mit rund 7.700 Fotos aus TrashNet und Garbage Classification, inklusive gespiegelter Kopien.</li>
+<li><b>Version A:</b> Teachable Machine (MobileNetV2), die letzten 60 Schichten zusätzlich feinabgestimmt, trainiert mit rund 12.500 Fotos aus TrashNet, Garbage Classification, einem Recycling-Datensatz und einem Kaggle-Datensatz, inklusive gespiegelter Restmüll-Kopien.</li>
 <li><b>Version B:</b> vollständig nachtrainiertes MobileNetV2, nur auf TrashNet. Es kennt die Hintergründe aus Testsatz 2 nicht und fällt dort stark ab.</li>
 <li><b>Vorsicht bei B (Satz 1):</b> B wurde von seinen Autoren mit TrashNet trainiert. Ob unsere Testfotos dabei waren, ist unbekannt, der Wert kann zu hoch sein.</li>
 <li><b>Vorsicht bei A (Satz 2):</b> Testsatz 2 stammt aus derselben Quelle wie ein Teil von A's Training. Fotos, die dort nur gedreht oder gespiegelt vorkommen, erkennt unsere Dublettenprüfung nicht sicher. Der Wert von A kann zu hoch sein.</li>
