@@ -8,12 +8,12 @@
 .prog{color:var(--mute);font-size:14px;margin-left:12px}
 .notes{max-width:680px;margin-bottom:48px}
 .notes li{margin-bottom:6px}
-</style></head><body>
-<header class="top"><div class="wrap"><a class="brand" href="index.html">Müller</a><nav><a href="index.html#info">Zurück zur App</a><a href="train.html">Version A trainieren</a></nav></div></header>
+</style><link rel="icon" href="ui/logo.svg"></head><body class="lab">
+<header class="top"><div class="wrap"><a class="brand" href="index.html"><img src="ui/logo.svg" alt="">Müller</a><nav><a href="index.html#info">Zurück zur App</a><a href="train.html">Version A trainieren</a></nav></div></header>
 <main class="wrap">
-<h1>Vergleich von Version A und B</h1>
+<h1>Modell<em>vergleich.</em></h1>
 <p class="lead">Beide Modelle bekommen dieselben Testfotos, 30 je Klasse, in zwei Sätzen. Keines dieser Fotos war im Training von Version A.</p>
-<div class="card"><button class="btn primary" id="go">Auswertung starten</button><span class="prog" id="st"></span><div id="out" class="res"></div></div>
+<div class="card"><button class="btn primary" id="go">Auswertung starten</button><span class="prog" id="st" role="status"></span><div id="out" class="res"></div></div>
 <div class="notes">
 <h2>So ist das Ergebnis zu lesen</h2>
 <ul>
