@@ -12,3 +12,5 @@ __pycache__/
 *.pyc
 models/a-ft1/
 models/a-r2/
+data/test3/
+models/a-rc/

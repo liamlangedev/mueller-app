@@ -38,12 +38,13 @@ async function finetune(t,files){
  log("FT: "+free+" von "+L.length+" Schichten werden mittrainiert, "+tr.length+" Train / "+val.length+" Val");
  const evalVal=()=>{let ok=0;for(let i=0;i<val.length;i+=32){const part=val.slice(i,i+32);const [x,y]=batch(part,false);const p=tf.tidy(()=>t.model.predict(x).argMax(1).dataSync());part.forEach((it,k)=>ok+=p[k]===it.y);x.dispose();y.dispose()}return ok/val.length};
  log("FT: Val-Genauigkeit vorher "+evalVal().toFixed(3));
- let E=null,t0=Date.now(),ep=0;const mk=lr=>{t.model.compile({optimizer:tf.train.adam(lr),loss:"categoricalCrossentropy",metrics:["accuracy"]})};
+ let E=null,t0=Date.now(),ep=0;const mk=lr=>{t.model.compile({optimizer:tf.train.adam(lr,0.9,0.999,1e-4),loss:"categoricalCrossentropy",metrics:["accuracy"]})};
  while(true){
   const lr=E?LR0*(0.05+0.95*0.5*(1+Math.cos(Math.PI*ep/E))):LR0;mk(lr);
   for(let i=tr.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[tr[i],tr[j]]=[tr[j],tr[i]]}
   let ls=0,ac=0,nb=0,te=Date.now();
-  for(let i=0;i+BS<=tr.length;i+=BS){const [x,y]=batch(tr.slice(i,i+BS),true);const r=await t.model.trainOnBatch(x,y);x.dispose();y.dispose();ls+=r[0];ac+=r[1];nb++;
+  for(let i=0;i+BS<=tr.length;i+=BS){const [x,y]=batch(tr.slice(i,i+BS),true);const bad=tf.tidy(()=>tf.isNaN(x).any().dataSync()[0]);if(bad){const names=tr.slice(i,i+BS).map(it=>it.u).join(", ");throw new Error("NaN im Eingabebild, Batch "+nb+": "+names)}
+   const r=await t.model.trainOnBatch(x,y);if(!isFinite(r[0])){throw new Error("NaN im Loss bei Batch "+nb+" ohne NaN im Input (Gewichte evtl. beschädigt)")}x.dispose();y.dispose();ls+=r[0];ac+=r[1];nb++;
    if(nb%50==0){log("FT Epoche "+(ep+1)+" Batch "+nb+" loss "+(ls/nb).toFixed(3)+" acc "+(ac/nb).toFixed(3));document.querySelector("#pr").value=Math.min(1,(Date.now()-t0)/(MIN*60000))}await tf.nextFrame()}
   ep++;const tEp=(Date.now()-te)/1000;if(!isFinite(ls/nb))throw new Error("NaN im Loss, Abbruch ohne Speichern");
   log("FT Epoche "+ep+" fertig: loss "+(ls/nb).toFixed(3)+" acc "+(ac/nb).toFixed(3)+" val "+evalVal().toFixed(3)+" lr "+lr.toExponential(1)+" ("+tEp.toFixed(0)+" s)");
@@ -55,7 +56,7 @@ async function finetune(t,files){
 async function train(){if(location.search.includes("cpu")){await tf.setBackend("cpu");log("Backend: CPU")}
 const files=await (await fetch("data/train/index.json")).json();
 const t=await tmImage.createTeachable({tfjsVersion:tf.version.tfjs},{version:2,alpha:ALPHA});t.setLabels(CL);let n=0;
-log("Basismodell geladen ("+tf.getBackend()+")");
+log("Basismodell geladen ("+tf.getBackend()+")");try{const E=tf.env();log("WebGL-Flags: float32_enabled="+E.getBool("WEBGL_RENDER_FLOAT32_ENABLED")+" force_f16="+E.getBool("WEBGL_FORCE_F16_TEXTURES")+" version="+E.getNumber("WEBGL_VERSION"))}catch(e){log("Flags nicht lesbar: "+e)}
 for(const c of CL){const list=files[c].slice(0,MAX);for(const f of list){const img=await load("data/train/"+c+"/"+f);await t.addExample(CL.indexOf(c),crop224(img));n++;if(FLIP||c===FLIPC){await t.addExample(CL.indexOf(c),crop224(img,true));n++}if(n%100<2)log(n+" Beispiele …")}log(c+": "+list.length+" Bilder")}
 log(n+" Bilder geladen, trainiere …");
 await t.train({denseUnits:DENSE,epochs:EP,learningRate:0.001,batchSize:16},{onEpochEnd:(e,l)=>{document.querySelector("#pr").value=(e+1)/EP;log("Epoche "+(e+1)+" acc "+(l.acc||l.categoricalAccuracy||0).toFixed(3))}});

@@ -19,6 +19,8 @@ def dhash(im, n=8):
         for c in range(n): b = (b << 1) | (px[r*(n+1)+c] > px[r*(n+1)+c+1])
     return b
 
+import json as _j
+TEST3 = set(_j.loads((root/"data/test3/index.json").read_text())) if (root/"data/test3/index.json").exists() else set()
 test_md5, test_h = set(), []
 for s in ("test", "test2"):
     for f in (root/"data"/s).glob("*/*.jpg"):
@@ -31,6 +33,7 @@ idx = json.loads((root/"data/train/index.json").read_text())
 added, dropped = {c: 0 for c in set(MAP.values())}, 0
 for folder, cls in sorted(MAP.items()):
     for f in sorted((src/folder).glob("*")):
+        if f"{cls}/rc_{folder.replace(' ', '_')}_{f.stem}.jpg" in TEST3: dropped += 1; continue
         try:
             raw = f.read_bytes(); m = hashlib.md5(raw).hexdigest()
             if m in test_md5 or m in seen_md5: dropped += 1; continue

@@ -23,5 +23,5 @@ window.BINS = {
   glass:     { name: "Glas",           type: "glas", tip: "Deckel ab, nach Farbe sortieren. Pfandflaschen zurück in den Laden." },
   plastic:   { name: "Plastik",        type: "gelb", tip: "Nur Verpackungen. Leer löffeln reicht – ausspülen musst du nicht." },
   metal:     { name: "Metall",         type: "gelb", tip: "Dosen und Deckel. Alufolie zu einer Kugel knüllen." },
-  trash:     { name: "Restmüll",       type: "rest", tip: "Wenn's nirgends sonst passt. Im Zweifel lieber hier als falsch im Gelben Sack." },
+  trash:     { name: "Restmüll",       type: "rest", tip: "Wenn's nirgends sonst passt, auch Essensreste. Mit Biotonne gehören Essensreste dort hinein." },
 };

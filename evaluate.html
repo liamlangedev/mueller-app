@@ -35,12 +35,14 @@ const pc=(x,y)=>y?(100*x/y).toFixed(1).replace(".",",")+" %":"–";
 async function evalSet(set,st){
  let list;try{list=await (await fetch("data/"+set+"/index.json")).json()}catch(e){return null}
  const C=CLASSES,res={a:0,b:0,ab:0},bins={a:0,b:0,ab:0},per={a:{},b:{},ab:{}};let n=0,okA=false,okB=false;
+ const W=[0.5,0.6,0.7,0.8,0.9],ws=Object.fromEntries(W.map(w=>[w,{c:0,b:0}]));const cw=(a,b,w)=>!a||!b?combine(a,b):CLASSES.map(l=>({label:l,p:w*a.find(x=>x.label===l).p+(1-w)*b.find(x=>x.label===l).p})).sort((x,y)=>y.p-x.p);
  C.forEach(c=>{per.a[c]=[0,0];per.b[c]=[0,0];per.ab[c]=[0,0]});
  for(const f of list){const t=f.split("/")[0],img=await load2("data/"+set+"/"+f),cv=document.createElement("canvas");cv.width=img.width;cv.height=img.height;cv.getContext("2d").drawImage(img,0,0);
   const [a,b]=await Promise.all([predictA(cv),predictB(cv)]);if(a)okA=true;if(b)okB=true;
   for(const [k,p] of [["a",a],["b",b],["ab",combine(a,b)]]){if(!p)continue;const ok=p[0].label===t;res[k]+=ok;bins[k]+=BINS[p[0].label].type===BINS[t].type;per[k][t][0]+=ok;per[k][t][1]++}
+  for(const w of W){const p=cw(a,b,w);if(p){ws[w].c+=p[0].label===t;ws[w].b+=BINS[p[0].label].type===BINS[t].type}}
   n++;if(n%10==0)st.textContent=set+": "+n+" von "+list.length+" Fotos"}
- return {set,n,res,bins,per,ok:{a:okA,b:okB,ab:okA&&okB}}}
+ return {set,n,res,bins,per,ws,ok:{a:okA,b:okB,ab:okA&&okB}}}
 function table(r,title){const C=CLASSES,cols=["a","b","ab"],row=(name,f,cls="")=>`<tr class="${cls}"><td>${name}</td>${cols.map(k=>`<td>${r.ok[k]?f(k):"–"}</td>`).join("")}</tr>`;
  return `<h2>${title}</h2><table><tr><th></th><th>Version A</th><th>Version B</th><th>A + B gemittelt</th></tr>
  ${row("Klasse richtig",k=>pc(r.res[k],r.n),"sum")}${row("Tonne richtig",k=>pc(r.bins[k],r.n),"sum")}
@@ -49,10 +51,10 @@ async function run(){const st=document.querySelector("#st"),go=document.querySel
  if(location.search.includes("cpu"))await tf.setBackend("cpu");
  st.textContent="Modelle werden geladen …";await Promise.all([loadA(),loadB()]);
  const out=[],html=[];
- for(const [set,title] of [["test","Testsatz 1: TrashNet, 180 Fotos"],["test2","Testsatz 2: Garbage Classification, 180 Fotos"]]){
+ for(const [set,title] of [["test","Testsatz 1: TrashNet, 180 Fotos"],["test2","Testsatz 2: Garbage Classification, 180 Fotos"],["test3","Testsatz 3: Recycling-Datensatz, 150 Fotos (nicht im Training)"]]){
   const r=await evalSet(set,st);if(!r)continue;out.push(r);html.push(table(r,title));document.querySelector("#out").innerHTML=html.join("")}
  st.textContent="Fertig";go.disabled=false;
- const sum=r=>({n:r.n,a:r.res.a/r.n,b:r.res.b/r.n,ab:r.res.ab/r.n,binA:r.bins.a/r.n,binB:r.bins.b/r.n,binAB:r.bins.ab/r.n,per:r.per});
+ const sum=r=>({ws:Object.fromEntries(Object.entries(r.ws).map(([w,v])=>[w,{c:v.c/r.n,b:v.b/r.n}])),n:r.n,a:r.res.a/r.n,b:r.res.b/r.n,ab:r.res.ab/r.n,binA:r.bins.a/r.n,binB:r.bins.b/r.n,binAB:r.bins.ab/r.n,per:r.per});
  window.RESULT=Object.fromEntries(out.map(r=>[r.set,sum(r)]));
  if(location.search.includes("auto"))fetch("/__log?m="+encodeURIComponent("RESULT "+JSON.stringify(window.RESULT)));document.title="DONE"}
 document.querySelector("#go").onclick=()=>run().catch(e=>document.querySelector("#st").textContent="Fehler: "+e);
