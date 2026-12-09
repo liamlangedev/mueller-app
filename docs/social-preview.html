@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Müller – Social Preview</title>
+<style>
+@font-face{font-family:Archivo;src:url(../ui/fonts/archivoblack.woff2)}
+@font-face{font-family:DM;src:url(../ui/fonts/dmsans.woff2);font-weight:100 1000}
+*{box-sizing:border-box}
+html,body{margin:0;width:1280px;height:640px;overflow:hidden}
+body{position:relative;background:#f7f6ee;color:#202b22;font-family:DM,sans-serif;padding:63px 74px}
+main{position:relative;z-index:1}
+.brand{display:flex;gap:15px;align-items:center;font:36px Archivo,sans-serif;letter-spacing:-.06em}
+.brand img{width:53px;height:53px}
+h1{font:110px/.94 Archivo,sans-serif;letter-spacing:-.078em;margin:40px 0 23px}
+h1 span{display:inline-block;background:#d6f54c;padding:1px 14px 11px 6px}
+p{margin:0 0 31px;font-size:28px;font-weight:650}
+small,.number{font:700 15px monospace;letter-spacing:.13em;text-transform:uppercase}
+small{color:#385b35}
+.art{position:absolute;inset:69px 69px 69px auto;width:455px;border:2px solid #202b22;background:#e6ecd9;display:grid;place-items:center;background-image:repeating-linear-gradient(0deg,#385b3514 0 1px,transparent 1px 23px),repeating-linear-gradient(90deg,#385b3514 0 1px,transparent 1px 23px)}
+.art::before{content:'';position:absolute;inset:58px 42px;border:1px dashed #385b358c}
+.art img{position:relative;width:315px;height:345px;object-fit:contain;filter:drop-shadow(12px 19px 13px #202b2257);transform:rotate(-5deg)}
+.number{position:absolute;left:15px;top:15px;background:#d6f54c;padding:7px 10px}
+</style></head>
+<body><main><div class="brand"><img src="../ui/logo.svg" alt="">Müller</div><h1>Welche<br><span>Tonne?</span></h1><p>Foto machen. Passende Tonne finden.</p><small>Bilderkennung direkt im Browser</small></main>
+<div class="art" aria-hidden="true"><span class="number">01 / Foto-Scan</span><img src="../ui/can.webp" alt=""></div></body></html>

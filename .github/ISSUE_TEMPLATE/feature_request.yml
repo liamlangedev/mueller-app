@@ -1,0 +1,17 @@
+name: Idee vorschlagen
+description: Einen konkreten Verbesserungsvorschlag für Müller einreichen.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Was möchtest du erreichen?
+      description: Beschreibe eine konkrete Situation, in der dir die Änderung helfen würde.
+    validations:
+      required: true
+  - type: textarea
+    id: approach
+    attributes:
+      label: Dein Vorschlag
+    validations:
+      required: true

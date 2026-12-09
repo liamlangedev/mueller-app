@@ -1,0 +1,27 @@
+name: Fehler melden
+description: Ein reproduzierbares Problem in der App melden.
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zum Nachstellen
+      description: Wo in der App tritt das Problem auf? Beschreibe, was du gemacht hast und was passiert ist.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Erwartetes Verhalten
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, Version und Gerät
+      placeholder: Firefox 150 auf Android
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Bitte keine privaten Fotos, Zugangsdaten oder andere personenbezogene Daten anhängen.
