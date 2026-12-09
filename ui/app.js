@@ -76,10 +76,13 @@ function renderResult(a, b) {
   if (!all) { $("#result").innerHTML = '<p class="warn">Die Erkennung konnte nicht geladen werden. Lade die Seite neu.</p>'; return; }
   const top = all[0], item = BINS[top.label], bin = BIN_TYPES[item.type];
   const disagree = a && b && BINS[a[0].label].type !== BINS[b[0].label].type; // a === undefined: A rechnet noch
-  const second = all.find(x => BINS[x.label].type !== item.type);
+  const runner = all[1], sameBin = BINS[runner.label].type === item.type; // zweite Klasse: gleiche Tonne oder nicht?
+  const zweifel = top.p < .6 && !sameBin;
   const warn = disagree
     ? `Die Modelle sind sich nicht einig: A sagt <b>${binOf(a[0].label).label}</b>, B sagt <b>${binOf(b[0].label).label}</b>.`
-    : top.p < .6 ? `Nicht sicher. Es könnte auch <b>${binOf(second.label).label}</b> sein.` : "";
+    : top.p < .6 ? (sameBin
+        ? `Nicht sicher, aber ${item.name} und ${BINS[runner.label].name} gehören beide in die ${bin.label}.`
+        : `Nicht sicher. Es könnte auch <b>${binOf(runner.label).label}</b> sein.`) : "";
   const row = (name, p) => p === undefined ? `<tr><td>${name}</td><td>wird berechnet …</td><td></td></tr>`
     : !p ? `<tr><td>${name}</td><td>nicht verfügbar</td><td></td></tr>`
     : `<tr${disagree ? ' class="diff"' : ""}><td>${name}</td><td>${BINS[p[0].label].name}<small>${binOf(p[0].label).label}</small></td><td>${pct(p[0].p)}</td></tr>`;
@@ -88,7 +91,7 @@ function renderResult(a, b) {
       <div><div class="pre">${bin.prep}</div><div class="bin">${bin.label}</div><div class="alt">${bin.alt}</div></div></div>
     <dl class="facts"><dt>Erkannt</dt><dd>${item.name}</dd>
       <dt>Sicherheit</dt><dd>${pct(top.p)}, ${sureWord(top.p)}<div class="meter"><i style="width:${top.p * 100}%"></i></div></dd></dl></div>
-    ${warn ? `<p class="warn">${warn}${top.p < .6 ? " Im Zweifel: Restmüll." : ""}</p>` : ""}
+    ${warn ? `<p class="warn">${warn}${zweifel ? " Im Zweifel: Restmüll." : ""}</p>` : ""}
     <p class="tip">${item.tip}</p>
     <div class="models"><h3>Einzelergebnisse</h3>
       <table>${row("Modell A", a)}${row("Modell B", b)}</table>
