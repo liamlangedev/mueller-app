@@ -11,3 +11,4 @@ vendor/ort-wasm-threaded.wasm
 __pycache__/
 *.pyc
 models/a-ft1/
+models/a-r2/
