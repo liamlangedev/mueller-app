@@ -10,3 +10,4 @@ vendor/ort-wasm-simd-threaded.wasm
 vendor/ort-wasm-threaded.wasm
 __pycache__/
 *.pyc
+models/a-ft1/
