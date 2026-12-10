@@ -73,6 +73,6 @@ Fehler oder Ideen kannst du über die [Issue-Vorlagen](https://github.com/liamla
 
 **Lizenz:** Der Code steht unter der [MIT-Lizenz](LICENSE). Herkunft und Lizenzen der Modelle, Fotos, Schriften und Bibliotheken stehen in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-## 50 Beispielbilder
+### Beispielbilder aus den Datensätzen
 
 <img src="docs/beispielbilder-kollage.jpg" width="1060" alt="Kollage aus 50 Beispielbildern der sechs Müllklassen: Pappe, Papier, Glas, Plastik, Metall und Restmüll">
