@@ -75,4 +75,4 @@ Fehler oder Ideen kannst du über die [Issue-Vorlagen](https://github.com/liamla
 
 ### Beispielbilder aus den Datensätzen
 
-<img src="docs/beispielbilder-kollage.jpg" width="1060" alt="Kollage aus 50 Beispielbildern der sechs Müllklassen: Pappe, Papier, Glas, Plastik, Metall und Restmüll">
+<img src="docs/beispielbilder-kollage.webp" width="1060" alt="Kollage aus 50 Beispielbildern der sechs Müllklassen: Pappe, Papier, Glas, Plastik, Metall und Restmüll">
