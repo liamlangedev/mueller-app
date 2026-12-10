@@ -7,7 +7,7 @@
 [![Pages](https://github.com/liamlangedev/mueller-app/actions/workflows/pages.yml/badge.svg?branch=main&event=push)](https://github.com/liamlangedev/mueller-app/actions/workflows/pages.yml) [![MIT](https://img.shields.io/badge/license-MIT-385b35)](LICENSE)
 
 <a href="https://liamlangedev.github.io/mueller-app/">
-  <img src="https://raw.githubusercontent.com/liamlangedev/mueller-app/main/docs/scanner.webp" width="1060" alt="Müller im Browser: großer Schriftzug Welche Tonne?, Kameraschaltfläche und eine zerdrückte Dose als Scan-Beispiel">
+  <img src="docs/scanner-rounded.webp" width="1060" alt="Müller im Browser: großer Schriftzug Welche Tonne?, Kameraschaltfläche und eine zerdrückte Dose als Scan-Beispiel">
 </a>
 
 ## Was kann Müller?
@@ -72,3 +72,7 @@ Kleine Testsätze und mögliche Überschneidungen mit Trainingsdaten begrenzen d
 Fehler oder Ideen kannst du über die [Issue-Vorlagen](https://github.com/liamlangedev/mueller-app/issues/new/choose) melden. Hinweise zum Testen und Einreichen findest du in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **Lizenz:** Der Code steht unter der [MIT-Lizenz](LICENSE). Herkunft und Lizenzen der Modelle, Fotos, Schriften und Bibliotheken stehen in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## 50 Beispielbilder
+
+<img src="docs/beispielbilder-kollage.jpg" width="1060" alt="Kollage aus 50 Beispielbildern der sechs Müllklassen: Pappe, Papier, Glas, Plastik, Metall und Restmüll">
