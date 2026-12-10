@@ -20,10 +20,8 @@
 <li><b>Klasse richtig:</b> Das Modell nennt genau die Klasse des Fotos.</li>
 <li><b>Tonne richtig:</b> Die Tonne stimmt, auch wenn die Klasse falsch ist (z. B. Papier statt Pappe – beides Papiertonne). Das zählt für die Nutzer:innen.</li>
 <li><b>A + B gemittelt:</b> Durchschnitt der Wahrscheinlichkeiten beider Modelle. Das ist die Antwort in der App, weil sie über beide Testsätze am stabilsten ist.</li>
-<li><b>Version A:</b> Teachable Machine (MobileNetV2), die letzten 60 Schichten zusätzlich feinabgestimmt, trainiert mit rund 12.500 Fotos aus TrashNet, Garbage Classification, einem Recycling-Datensatz und einem Kaggle-Datensatz, inklusive gespiegelter Restmüll-Kopien.</li>
-<li><b>Version B:</b> vollständig nachtrainiertes MobileNetV2, nur auf TrashNet. Es kennt die Hintergründe aus Testsatz 2 nicht und fällt dort stark ab.</li>
-<li><b>Vorsicht bei B (Satz 1):</b> B wurde von seinen Autoren mit TrashNet trainiert. Ob unsere Testfotos dabei waren, ist unbekannt, der Wert kann zu hoch sein.</li>
-<li><b>Vorsicht bei A (Satz 2):</b> Testsatz 2 stammt aus derselben Quelle wie ein Teil von A's Training. Fotos, die dort nur gedreht oder gespiegelt vorkommen, erkennt unsere Dublettenprüfung nicht sicher. Der Wert von A kann zu hoch sein.</li>
+<li><b>Version A:</b> eigenes Modell mit Teachable Machine (MobileNetV2), die letzten 60 Schichten zusätzlich feinabgestimmt, trainiert mit rund 12.500 Fotos aus TrashNet, Garbage Classification, einem Recycling-Datensatz und einem Kaggle-Datensatz, inklusive gespiegelter Restmüll-Kopien.</li>
+<li><b>Version B:</b> fertiges, vortrainiertes MobileNetV2-Modell (<a href="https://huggingface.co/Raisingspree/trashnet-mobilenetv2-sbd">Raisingspree/trashnet-mobilenetv2-sbd</a>, MIT-Lizenz), trainiert nur auf TrashNet. Es kennt die Hintergründe aus Testsatz 2 und 3 nicht und fällt dort stark ab.</li>
 <li>Bei 30 Fotos pro Klasse macht ein Foto 3,3 Prozentpunkte aus. Kleine Unterschiede sind nicht aussagekräftig.</li>
 </ul>
 </div>

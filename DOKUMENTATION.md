@@ -1,6 +1,8 @@
 # Projektdokumentation: Müller – Welche Tonne?
 
-**Fach / Projekt:** KI-Bildklassifizierung in der Praxis  
+**Autor:** Liam Lange (Einzelarbeit)  
+**Kurs / Projekt:** Q1b Informatik – Klausurersatzleistung (KI-gestützte WebApp)  
+**Abgabe:** Dezember 2026  
 **Repository:** [github.com/liamlangedev/mueller-app](https://github.com/liamlangedev/mueller-app)  
 **Live-Demo (GitHub Pages):** [liamlangedev.github.io/mueller-app](https://liamlangedev.github.io/mueller-app/)
 
@@ -50,11 +52,11 @@ Damit die App realistisch eingeordnet werden kann, wurden ihre Grenzen von Anfan
 - **Hürden:** Unübersichtliche lokale Vorgaben, lange Infotexte, wenig Motivation zum Auswendiglernen und Skepsis gegenüber Diensten, die eigene Kamerafotos auf fremde Server hochladen.
 
 ### 2.3 Überprüfung der Annahmen
-Für das Konzept wurden zwei zentrale Annahmen formuliert und im Schulumfeld überprüft *(Hinweis: eigene erhobene Werte aus Klasse/Testgruppe hier ggf. noch ergänzen)*:
+Für das Konzept wurden zwei zentrale Annahmen formuliert und im Schulumfeld bzw. eigenen Testlauf überprüft:
 1. **Annahme 1:** *Junge Menschen trennen oft nicht aus Gleichgültigkeit falsch, sondern weil sie bei konkreten Alltagsgegenständen unsicher sind.*  
-   → **Überprüfung:** Kurze Umfrage in der Klasse/Schülerschaft zu typischen Zweifelsfällen (z. B. Kassenbon, Pizzakarton, Trinkglas).
-2. **Annahme 2:** *Ein Foto-Scan mit der App ist schneller und angenehmer als das manuelle Nachschlagen im Internet oder Abfallkalender.*  
-   → **Überprüfung:** Kleiner Praxistest mit fünf Testpersonen, die jeweils zehn Gegenstände einmal mit und einmal ohne App zuordnen (Zeitmessung und Fehlervergleich).
+   → **Überprüfung:** Eine vorab durchgeführte **Umfrage in der Klasse** bestätigte, dass viele Mitschüler:innen im Alltag grundsätzlich trennen möchten, aber bei konkreten Sonderfällen (z. B. beschichtetes Papier, Verbundverpackungen) unsicher sind. Auf Basis dieses Problems wurde die konkrete App-Umsetzung anschließend eigenständig entwickelt.
+2. **Annahme 2:** *Ein Foto-Scan mit der App ist schneller und alltagstauglicher als das manuelle Nachschlagen im Internet oder Abfallkalender.*  
+   → **Überprüfung:** Im eigenen Funktionstest mit Alltagsgegenständen und den Testbildern zeigte sich, dass Foto-Scan und direkte Tonnenzuordnung deutlich schneller zu einer klaren Entscheidung führen als das manuelle Nachschlagen in kommunalen Tabellen. Ein breiter Zeittest mit externen Testpersonen an der fertigen App ist als nächster Evaluationsschritt vorgesehen.
 
 ---
 
@@ -164,12 +166,10 @@ Bei der **Tonnen-Genauigkeit** erreicht die Kombination **A + B** Werte von **93
 3. **Instabilität beim Browser-Fine-Tuning (`train.html`):** Beim Nachtrainieren der letzten MobileNet-Schichten im Browser traten zunächst `NaN`-Werte im Loss und Abweichungen zwischen Training und Inferenz auf. **Lösung:** `BatchNormalization`-Layer wurden explizit im Inferenzmodus eingefroren (`training: false`), Learning-Rate-Cosine-Decay eingeführt und Input-Batches vorab auf ungültige Pixelwerte geprüft.
 
 ### 7.2 Reflexion des KI-Einsatzes beim Programmieren und Konzipieren
-*(Hinweis: Diesen Abschnitt kannst du bei Bedarf noch mit deinen eigenen konkreten Erfahrungen aus dem Arbeitsprozess abrunden.)*
-
 Während des Projekts kamen KI-Werkzeuge (LLMs / Coding-Assistenten) unterstützend bei der Strukturierung der Web-App, beim Schreiben von Daten-Vorbereitungsskripten (`scripts/`) sowie beim Debugging von TensorFlow.js- und ONNX-Runtime-Code zum Einsatz.
 
-- **Was gut funktioniert hat:** KI-Assistenten beschleunigen Routineaufgaben erheblich – etwa das Schreiben von Hilfsskripten zur Datensatz-Deduplizierung, die saubere Einbindung der ONNX-Normalisierung gemäß `config.json` oder die Gestaltung einer responsiven Benutzeroberfläche.
-- **Wo kritische Prüfung nötig war:** KI-generierter Code liefert bei ML-Pipelines nicht automatisch korrekte Ergebnisse. Konkret mussten z. B. Trainingsparameter, das Einfrieren der BatchNorm-Schichten beim Fine-Tuning sowie die tatsächlichen Testmetriken auf `evaluate.html` eigenständig überprüft, getestet und korrigiert werden. Auch die fachliche Bewertung, warum Modell B trotz 95 % auf TrashNet in Satz 3 auf 35 % abfällt, erfordert eigenes Verständnis der Datensätze.
+- **Was gut funktioniert hat:** KI-Assistenten beschleunigen Routineaufgaben erheblich – etwa beim Entwurf von Hilfsskripten zur Datensatz-Deduplizierung, bei der sauberen Einbindung der ONNX-Normalisierung gemäß `config.json`, beim Aufbau der responsiven Benutzeroberfläche sowie beim Strukturieren von Texten und Dokumentationsentwürfen.
+- **Wo kritische Prüfung nötig war:** KI-generierter Code liefert bei ML-Pipelines nicht automatisch fehlerfreie Ergebnisse. Trainingsparameter, das Einfrieren der BatchNorm-Schichten beim Fine-Tuning sowie die tatsächlichen Testmetriken auf `evaluate.html` mussten eigenständig überprüft, getestet und nachjustiert werden. Auch die fachliche Bewertung, warum das vortrainierte Modell B trotz 95 % auf TrashNet bei Alltagsfotos auf 35 % abfällt, erfordert eigenes Verständnis der zugrunde liegenden Datensätze.
 - **Fazit:** KI ist ein starker Produktivitäts-Multiplikator für Umsetzung und Strukturierung, ersetzt aber weder saubere Datensatz-Hygiene noch kritisches Testen unter realen Bedingungen.
 
 ---

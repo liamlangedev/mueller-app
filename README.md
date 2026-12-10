@@ -42,7 +42,7 @@ python3 -m http.server 8081 --bind 127.0.0.1
 | Modell | Ansatz |
 | --- | --- |
 | **A** | Eigenes Teachable-Machine-Modell, auf rund 12.500 Fotos aus TrashNet und drei Zusatzdatensätzen trainiert (Essensreste zählen als Restmüll). Die letzten 60 Schichten wurden feinabgestimmt. |
-| **B** | Vortrainiertes MobileNetV2 als ONNX-Modell (`Raisingspree/trashnet-mobilenetv2-sbd`). |
+| **B** | Vortrainiertes MobileNetV2 als ONNX-Modell ([`Raisingspree/trashnet-mobilenetv2-sbd`](https://huggingface.co/Raisingspree/trashnet-mobilenetv2-sbd), MIT-Lizenz). |
 | **A + B** | Die App mittelt die Wahrscheinlichkeiten pro Klasse und ordnet die führende Klasse einer Tonne zu. |
 
 ### Dokumentierte Testergebnisse
