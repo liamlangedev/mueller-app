@@ -1,0 +1,19 @@
+{
+  "name": "Müller – Welche Tonne?",
+  "short_name": "Müller",
+  "description": "Abfall fotografieren, passende Tonne finden und im Quiz üben – lokal und offline im Browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f6ee",
+  "theme_color": "#f7f6ee",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "ui/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

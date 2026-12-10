@@ -1,8 +1,8 @@
 # Müller · Welche Tonne?
 
-**Fotografiere ein Abfallstück und finde heraus, in welche Tonne es gehört.** Müller ist ein Schulprojekt zur Mülltrennung und Bilderkennung. Die Modelle laufen direkt im Browser; deine Fotos werden nicht hochgeladen.
+**Fotografiere ein Abfallstück und finde heraus, in welche Tonne es gehört.** Müller ist ein Schulprojekt zur Mülltrennung und Bilderkennung. Die Modelle laufen vollständig lokal und DSGVO-konform im Browser; deine Fotos werden nicht hochgeladen und die App funktioniert nach dem ersten Laden auch offline.
 
-[**App öffnen**](https://liamlangedev.github.io/mueller-app/) · [Quiz spielen](https://liamlangedev.github.io/mueller-app/#quiz) · [Tonnen-Guide lesen](https://liamlangedev.github.io/mueller-app/#guide) · [Modellvergleich ansehen](https://liamlangedev.github.io/mueller-app/evaluate.html)
+[**App öffnen**](https://liamlangedev.github.io/mueller-app/) · [Quiz spielen](https://liamlangedev.github.io/mueller-app/#quiz) · [Tonnen-Guide lesen](https://liamlangedev.github.io/mueller-app/#guide) · [Modellvergleich ansehen](https://liamlangedev.github.io/mueller-app/evaluate.html) · [Projektdokumentation](DOKUMENTATION.md)
 
 [![Pages](https://github.com/liamlangedev/mueller-app/actions/workflows/pages.yml/badge.svg?branch=main&event=push)](https://github.com/liamlangedev/mueller-app/actions/workflows/pages.yml) [![MIT](https://img.shields.io/badge/license-MIT-385b35)](LICENSE)
 
@@ -63,10 +63,11 @@ Kleine Testsätze und mögliche Überschneidungen mit Trainingsdaten begrenzen d
 
 | Pfad | Inhalt |
 | --- | --- |
-| [`index.html`](index.html), [`ui/`](ui/) | Scan, Quiz, Guide und Projektinformationen |
+| [`index.html`](index.html), [`ui/`](ui/), [`sw.js`](sw.js) | Scan, Quiz, Guide, Projektinfos und Offline-Cache (PWA) |
 | [`evaluate.html`](evaluate.html), [`train.html`](train.html) | Modellvergleich und lokales Trainingswerkzeug |
 | [`models/`](models/), [`vendor/`](vendor/) | Modelle und lokal ausgelieferte Browser-Bibliotheken |
 | [`data/test/`](data/test/), [`scripts/`](scripts/) | Testfotos, Datensatz-Hilfen und statischer Build |
+| [`DOKUMENTATION.md`](DOKUMENTATION.md), [`requirements.txt`](requirements.txt) | Vollständige Projektdokumentation und optionale Python-Abhängigkeiten |
 
 Fehler oder Ideen kannst du über die [Issue-Vorlagen](https://github.com/liamlangedev/mueller-app/issues/new/choose) melden. Hinweise zum Testen und Einreichen findest du in [CONTRIBUTING.md](CONTRIBUTING.md).
 

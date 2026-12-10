@@ -56,6 +56,8 @@ def validate(site):
         raise ValueError('Example index is empty or contains duplicates.')
     for file in examples:
         require_file(site / 'data/test', file)
+    require_file(site, 'sw.js')
+    require_file(site, 'manifest.webmanifest')
     require_file(site, PREVIEW)
     print(f'Validated {len(ENTRIES)} pages, both models and {len(examples)} test photos.')
 
@@ -65,7 +67,7 @@ def main():
     parser.add_argument('destination', type=Path, help='A new directory for the static site')
     destination = parser.parse_args().destination.resolve()
     destination.mkdir(parents=True, exist_ok=False)
-    for file in (*ENTRIES, 'LICENSE', 'THIRD_PARTY.md', PREVIEW):
+    for file in (*ENTRIES, 'sw.js', 'manifest.webmanifest', 'LICENSE', 'THIRD_PARTY.md', PREVIEW):
         target = destination / file
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / file, target)

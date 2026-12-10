@@ -1,0 +1,4 @@
+# Die Web-App läuft vollständig statisch im Browser (GitHub Pages) und benötigt
+# zur Ausführung im Alltag keine Python-Pakete (für lokalen Start genügt Python 3).
+# Optional – nur für die Datensatz-Vorbereitungsskripte in scripts/ erforderlich:
+Pillow>=10.0.0

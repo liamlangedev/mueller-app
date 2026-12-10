@@ -10,6 +10,7 @@
 <meta property="og:image:alt" content="Müller: Foto machen, passende Tonne finden. Neben dem Schriftzug ist eine zerdrückte Dose zu sehen.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="ui/fonts/archivoblack.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ui/logo.svg" type="image/svg+xml">
 <title>Müller – Welche Tonne?</title><link rel="stylesheet" href="ui/app.css"></head>
 <body>
@@ -20,7 +21,7 @@
     <a href="#scan" data-tab="scan">Scannen</a><a href="#quiz" data-tab="quiz">Quiz</a>
     <a href="#guide" data-tab="guide">Tonnen-Guide</a><a href="#info" data-tab="info">Projekt</a>
   </nav>
-  <span class="local"><i aria-hidden="true"></i> Lokal auf deinem Gerät</span>
+  <span class="local" id="local-badge"><i aria-hidden="true"></i> Lokal &amp; DSGVO-konform</span>
 </div></header>
 
 <main id="app"><div id="content" tabindex="-1"></div>
@@ -82,7 +83,7 @@
   <div class="wrap body"><div class="about">
 
     <h3>Problem</h3>
-    <p>Viele Verpackungen landen in der falschen Tonne. Das erschwert das Recycling. Wer zum ersten Mal selbst trennt, kennt die Regeln oft nicht und schlägt sie auch nicht nach – vor allem, weil sie je nach Landkreis anders sind.</p>
+    <p>In Deutschland landen in der Gelben Tonne bzw. im Gelben Sack laut Umweltbundesamt (UBA) und ZSVR im Schnitt <b>20 bis 40 % Fehlwürfe</b>. Gleichzeitig bestehen rund zwei Drittel des Restmülls aus Bioabfällen (<b>39,3 %</b>) und trockenen Wertstoffen (<b>27,6 %</b>), die im Verbrennungsofen verloren gehen. Wer zum ersten Mal selbst trennt, kennt viele Sonderregeln nicht und schlägt sie am Mülleimer nicht erst nach.</p>
 
     <h3>Für wen</h3>
     <p><b>Jonas, 19</b>, Azubi, wohnt seit drei Monaten in einer WG. Er will es richtig machen, aber beim Joghurtbecher mit Aludeckel oder beim Pizzakarton weiß er es nicht. Googeln dauert ihm zu lang, also landet es im Restmüll.</p>
@@ -93,6 +94,9 @@
 
     <h3>Warum eine App</h3>
     <p>Das Handy ist beim Wegwerfen ohnehin in der Hand. Ein Foto ist schneller als eine Suche, und das Quiz hilft, die Regeln mit der Zeit selbst zu können.</p>
+
+    <h3>Datenschutz &amp; Offline-Betrieb</h3>
+    <p>Statt Fotos an einen externen Server (wie z. B. auf streamlit.io) zu schicken, laufen beide KI-Modelle bei <b>Müller</b> direkt im Browser auf deinem Gerät. Keine Bilddaten verlassen dein Smartphone – das ist <b>DSGVO-konform</b>, hat keine Server-Wartezeiten und funktioniert nach dem ersten Laden dank lokalem Browser-Cache auch <b>offline bei schlechtem Empfang direkt vor der Mülltonne</b>.</p>
 
     <h3>Grenzen</h3>
     <ul>
@@ -107,6 +111,9 @@
       <li>Junge Leute trennen falsch, weil sie die Regeln nicht kennen – nicht aus Faulheit. <i>Prüfung: Umfrage in der Klasse.</i></li>
       <li>Ein Foto ist schneller als Nachschlagen. <i>Prüfung: fünf Personen sortieren je zehn Teile mit und ohne App, Zeit stoppen.</i></li>
     </ul>
+
+    <h3>Ausblick</h3>
+    <p>In einer nächsten Ausbaustufe ließen sich kommunale Besonderheiten (z. B. per PLZ- oder Ortsauswahl für Wertstofftonne oder Biotonne) ergänzen. Für diesen Prototyp liegt der Fokus bewusst auf einer zuverlässigen, datenschutzfreundlichen Erkennung der sechs Hauptklassen.</p>
 
     <h3>Die zwei Modelle</h3>
     <p><b>Version A</b> ist ein eigenes Modell, trainiert mit Teachable Machine auf rund 12.500 Fotos aus TrashNet und drei weiteren Datensätzen. <b>Version B</b> ist ein fertiges, vortrainiertes Modell (MobileNetV2). Beide schauen sich jedes Foto an, die Antwort ist der Mittelwert. Version B erkennt Fotos auf hellem Hintergrund sehr gut, bricht bei alltäglicheren Fotos aber ein. Version A erreicht 81 %, 93 % und 81 % auf drei Testsätzen, Version B 95 %, 61 % und 35 %. Der Mittelwert liegt bei 92 %, 93 % und 77 % und ist damit über alle Sätze am stabilsten.</p>

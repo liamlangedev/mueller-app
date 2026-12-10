@@ -245,6 +245,10 @@ function route() {
 
 window.addEventListener("DOMContentLoaded", async () => {
   if (!$("#app")) return; // evaluate.html nutzt nur die Modellfunktionen
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  const badge = $("#local-badge");
+  const syncNet = () => { if (badge) badge.lastChild.textContent = navigator.onLine ? " Lokal & DSGVO-konform" : " Offline bereit · lokal"; };
+  window.addEventListener("online", syncNet); window.addEventListener("offline", syncNet); syncNet();
   window.addEventListener("hashchange", route);
   $(".skip").onclick = e => { e.preventDefault(); $("#content").focus(); };
   modelsReady = Promise.all([loadA(), loadB()]);
