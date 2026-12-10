@@ -8,7 +8,7 @@
 const Q=new URLSearchParams(location.search),CL=window.CLASSES,EP=+(Q.get("ep")||30),ALPHA=+(Q.get("alpha")||0.35),MAX=+(Q.get("max")||1e9),FLIP=Q.get("flip")==="1",FLIPC=Q.get("flipc")||"",DENSE=+(Q.get("dense")||100),log=m=>{document.querySelector("#log").textContent+=m+"\n";if(location.search.includes("auto"))fetch("/__log?m="+encodeURIComponent(m)).catch(()=>{})};
 window.onerror=(m)=>log("JS-Fehler: "+m);window.onunhandledrejection=e=>log("Promise-Fehler: "+(e.reason&&e.reason.message||e.reason));
 const crop224=(img,flip)=>{const c=document.createElement("canvas");c.width=c.height=224;const x=c.getContext("2d"),s=Math.min(img.width,img.height);if(flip){x.translate(224,0);x.scale(-1,1)}x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,224,224);return c};// mittig quadratisch wie Teachable Machine
-const load=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
+const load=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error("Bild konnte nicht geladen werden: "+u));i.src=u});
 
 // ---------- Fine-Tuning: letzte MobileNet-Schichten mittrainieren, mit Augmentierung ----------
 async function finetune(t,files){

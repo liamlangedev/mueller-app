@@ -17,20 +17,20 @@ Deutschland gilt zwar als Recycling-Land, doch in der Praxis scheitert die korre
 - **Wertstoffe im Restmüll:** Laut einer bundesweiten **Restmüllanalyse des Umweltbundesamtes** bestehen im Schnitt rund **39,3 %** (nach Gewicht) des deutschen Restmülls aus Bioabfällen und weitere **27,6 %** aus trockenen Wertstoffen (darunter ca. 6,7 % Kunststoffe, 5,2 % Altpapier, 4,6 % Altglas, 4,3 % Verbunde wie Getränkekartons, 3,5 % Alttextilien und 2,0 % Metalle). Nur rund **32,6 %** sind tatsächlicher Restabfall (z. B. Hygieneartikel oder Staubsaugerbeutel), rund **0,5 %** sind Problemabfälle. Etwa zwei Drittel des Restmülls könnten also bei korrekter Trennung verwertet werden.
 
 **Persönlicher und lokaler Bezug:**  
-Gerade im eigenen Haushalt, in der Schule oder beim Auszug in die erste eigene Wohnung bzw. WG tauchen ständig Grenzfälle auf: *Gehört der Pizzakarton ins Altpapier? Darf der Joghurtbecher mit Aludeckel in die Gelbe Tonne? Wohin mit dem Kassenbon?* Hinzu kommt, dass Trennregeln in Deutschland kommunal unterschiedlich sind (z. B. Gelber Sack vs. Wertstofftonne). Weil kaum jemand am Mülleimer erst lange im örtlichen Abfallkalender recherchiert, landet vieles „zur Sicherheit“ im Restmüll.
+Am Anfang des Projekts stand die Überlegung, welches alltägliche Problem sich sauber mit einer simplen Bildklassifizierung lösen lässt. Mülltrennung war sofort naheliegend, weil man sich im eigenen Haushalt, in der Schule oder beim Auszug in die erste Wohnung bzw. WG ständig selbst fragt: *„In welche Tonne gehört das jetzt eigentlich?“* Dadurch war ich von Anfang an **mein eigener Kunde**, weil ich das Problem selbst aus dem Alltag kenne. Ob Pizzakarton, Joghurtbecher mit Aludeckel oder Kassenbon – weil Trennregeln in Deutschland zudem kommunal unterschiedlich sind (z. B. Gelber Sack vs. Wertstofftonne) und am Mülleimer kaum jemand erst im Abfallkalender nachschlägt, landet vieles „zur Sicherheit“ im Restmüll.
 
 ### 1.2 Ideenfindung und Begründung der App als geeignetes Mittel
-Die Leitfrage des Projekts lautete: **Wie lässt sich ein alltägliches Entscheidungsproblem mithilfe von Bildklassifizierung niedrigschwellig lösen?**
+Die Leitfrage des Projekts lautete: **Wie lässt sich ein alltägliches Entscheidungsproblem mithilfe von simpler Bildklassifizierung niedrigschwellig lösen?**
 
 Ein Smartphone haben die meisten Menschen beim Wegwerfen ohnehin griffbereit. Eine Web-App mit Kamerazugriff bietet gegenüber klassischen Infoblättern oder Suchmaschinen drei klare Vorteile:
-1. **Geschwindigkeit:** Ein Foto ist in wenigen Sekunden gemacht – deutlich schneller als das Durchsuchen von PDF-Abfallkalendern.
+1. **Geschwindigkeit („stupid simple“):** Die Bedienung ist bewusst auf zwei Hauptaktionen reduziert – *Kamera öffnen* oder *Foto wählen* – und sofort erscheint die passende Tonne, deutlich schneller als das Durchsuchen von PDF-Abfallkalendern.
 2. **Handlungsorientierung:** Die App gibt nicht nur eine abstrakte Materialklasse aus, sondern übersetzt das Ergebnis direkt in eine konkrete Tonnenempfehlung (Gelbe Tonne, Papiertonne, Altglas-Container oder Restmüll) inklusive kurzem Praxistipp.
 3. **Lerneffekt statt reiner Abhängigkeit:** Durch das integrierte **Trennquiz** und den **Tonnen-Guide** können Nutzer:innen typische Fehlerfälle nachschlagen und die Regeln mit der Zeit selbst verinnerlichen.
 
 ### 1.3 Grenzen der Anwendung
 Damit die App realistisch eingeordnet werden kann, wurden ihre Grenzen von Anfang an klar benannt und auch in der Oberfläche kommuniziert:
-- **Begrenzte Klassenanzahl:** Die Modelle kennen genau sechs Klassen (*Pappe, Papier, Glas, Plastik, Metall, Restmüll*) und ordnen jedes Bild zwingend einer dieser Klassen zu – auch wenn etwas fotografiert wird, das gar nicht hineingehört (z. B. Batterien oder Elektrokleingeräte).
-- **Keine Biotonne:** Essensreste werden als *Restmüll* klassifiziert, weil kein eigenes Bioabfall-Label existiert.
+- **Begrenzte Klassenanzahl:** Die Modelle kennen genau sechs Klassen (*Pappe, Papier, Glas, Plastik, Metall, Restmüll*) und ordnen jedes Bild zwingend einer dieser vier Tonnen zu – auch wenn Gegenstände wie Batterien oder Elektrokleingeräte fotografiert werden, die dort nicht hineingehören.
+- **Keine Biotonne & gemischter Müll:** Essensreste sowie Bioabfall in Plastikverpackungen werden ebenfalls einer der bestehenden Tonnen (bzw. *Restmüll*) zugeordnet, da kein eigenes Biotonnen-Modell integriert ist. Eine Erweiterung um Bioabfall und weitere Sonderklassen wäre möglich, hätte den Umfang dieses Projekts jedoch gesprengt.
 - **Verbundstoffe:** Mehrteilige Verpackungen (z. B. Joghurtbecher mit Aludeckel) werden nur als ein Objekt erkannt; Nutzer:innen müssen Deckel und Becher ggf. getrennt betrachten.
 - **Aufnahmebedingungen:** Die zugrunde liegenden Trainingsbilder zeigen überwiegend einzelne Objekte vor ruhigem Hintergrund. Fotos aus einer vollen Küche oder stark verschmutzte Verpackungen sind fehleranfälliger.
 - **Lokale Regeln:** Kommunale Besonderheiten (z. B. Wertstofftonne) kann eine statische App nicht vollständig abbilden; der örtliche Abfallkalender hat im Zweifel Vorrang.
@@ -40,7 +40,7 @@ Damit die App realistisch eingeordnet werden kann, wurden ihre Grenzen von Anfan
 ## 2. Geplantes App-Design & Ideal Customer Profile (ICP)
 
 ### 2.1 Ideal Customer Profile (ICP)
-- **Zielgruppe:** Junge Erwachsene und Jugendliche (ca. 16–26 Jahre) – insbesondere Schüler:innen, Auszubildende und Studierende, die erstmals selbst für ihren Haushalt verantwortlich sind (erste eigene Wohnung oder WG).
+- **Zielgruppe:** Junge Menschen (ca. 16–26 Jahre) – insbesondere Schüler:innen, Auszubildende und Studierende, die im Alltag noch lernen, richtig zu trennen (erste eigene Wohnung, WG oder eigener Haushalt) – inklusive meiner eigenen Perspektive als „eigenem Kunden“.
 - **Verhalten & Einstellung:** Grundsätzlich umweltbewusst und bereit zu trennen, aber im Alltag pragmatisch und unter Zeitdruck; nutzen das Smartphone intuitiv als erstes Werkzeug.
 - **Nutzungssituation:** Direkt am Mülleimer in der Küche oder im WG-Flur, wenn bei einem konkreten Abfallstück Unsicherheit herrscht.
 
@@ -56,7 +56,7 @@ Für das Konzept wurden zwei zentrale Annahmen formuliert und im Schulumfeld bzw
 1. **Annahme 1:** *Junge Menschen trennen oft nicht aus Gleichgültigkeit falsch, sondern weil sie bei konkreten Alltagsgegenständen unsicher sind.*  
    → **Überprüfung:** Eine vorab durchgeführte **Umfrage in der Klasse** bestätigte, dass viele Mitschüler:innen im Alltag grundsätzlich trennen möchten, aber bei konkreten Sonderfällen (z. B. beschichtetes Papier, Verbundverpackungen) unsicher sind. Auf Basis dieses Problems wurde die konkrete App-Umsetzung anschließend eigenständig entwickelt.
 2. **Annahme 2:** *Ein Foto-Scan mit der App ist schneller und alltagstauglicher als das manuelle Nachschlagen im Internet oder Abfallkalender.*  
-   → **Überprüfung:** Im eigenen Funktionstest mit Alltagsgegenständen und den Testbildern zeigte sich, dass Foto-Scan und direkte Tonnenzuordnung deutlich schneller zu einer klaren Entscheidung führen als das manuelle Nachschlagen in kommunalen Tabellen. Ein breiter Zeittest mit externen Testpersonen an der fertigen App ist als nächster Evaluationsschritt vorgesehen.
+   → **Überprüfung:** Durch mich selbst im direkten Funktionstest mit Alltagsgegenständen und Testbildern geprüft: Der Zwei-Knopf-Ablauf (*Kamera öffnen* oder *Foto wählen* → Tonne) liefert deutlich schneller ein klares Ergebnis als das manuelle Suchen in Abfalltabellen. Ein breiter Zeittest mit weiteren externen Testpersonen ist als nächster Schritt vorgesehen.
 
 ---
 
@@ -87,7 +87,7 @@ Um ein deutlich robusteres Modell als mit einem einzelnen kleinen Datensatz zu e
 
 ### 3.3 Training, Fine-Tuning und Einbindung
 Das Training erfolgte mit der **Teachable-Machine-Bibliothek** (`@teachablemachine/image` v0.8.4 auf Basis von TensorFlow.js, Basismodell MobileNetV2, `alpha=0.35`, Eingabegröße 224 × 224 Pixel).  
-Über das eigene Trainingswerkzeug (`train.html`) wurde nach dem klassischen Transfer-Learning-Schritt (Dense-Head) ein **Fine-Tuning der letzten 60 Schichten** des MobileNetV2-Backbones durchgeführt – inklusive Daten-Augmentierung (zufälliger Zoom, Rotation, horizontale Spiegelung, Helligkeits-, Kontrast- und Sättigungsvariation) bei eingefrorenen `BatchNormalization`-Schichten.  
+Über das eigene Trainingswerkzeug (`train.html`, angelehnt an das `teachablemachine-community`-Repository) wurden mehrere Trainingsläufe durchgeführt: Auf das klassische Transfer-Learning-Training des Dense-Heads (Standardvorgabe in `train.html`: **30 Epochen**) folgte ein gezieltes **Fine-Tuning** des MobileNetV2-Backbones – zunächst über die letzten 40 Schichten und in den finalen Runden über die **letzten 60 freigegebenen Schichten**, wobei die Epochenzahl beim Fine-Tuning in `train.html` zeitbasiert je Durchlauf berechnet wird (inklusive Daten-Augmentierung mit Zoom, Rotation, Spiegelung, Helligkeit/Kontrast/Sättigung und eingefrorenen `BatchNormalization`-Schichten).  
 
 Das fertige Modell liegt als TensorFlow.js-Export in `models/a/` (`model.json`, `model.weights.bin`, `metadata.json`) und wird direkt über die lokal ausgelieferten Bibliotheken `vendor/tf.min.js` und `vendor/teachablemachine-image.min.js` im Browser ausgeführt.
 
@@ -119,12 +119,13 @@ In der ursprünglichen Aufgabenstellung war eine Streamlit-App vorgesehen. Für 
 **Gründe für diese Entscheidung:**
 1. **DSGVO-konformer Datenschutz („Lokal auf deinem Gerät“):** Bei typischen gehosteten Streamlit-Apps (z. B. auf `streamlit.io` auf US-Servern) wird jedes Foto zur Auswertung über das Internet an einen externen Server geschickt. Bei **Müller** laufen sowohl TensorFlow.js (Modell A, ~10 MB) als auch ONNX Runtime Web (Modell B, ~8,9 MB) direkt im Browser auf der Hardware der Nutzer:innen. **Keine Bilddaten verlassen das Gerät.**
 2. **Offline-Fähigkeit vor der Mülltonne:** Gerade draußen am Müllplatz, im Hinterhof oder im Keller ist der Mobilfunkempfang oft schwach. Durch einen integrierten **Service Worker (`sw.js`)** und ein **Web-App-Manifest (`manifest.webmanifest`)** werden App-Oberfläche und beide KI-Modelle beim ersten Besuch lokal zwischengespeichert – danach funktioniert die Erkennung auch bei schlechtem Netz oder komplett **offline**.
-3. **Performance & Zuverlässigkeit:** Keine Cold-Start-Wartezeiten und keine gemeinsam genutzte, auf ca. 2,7 GB RAM begrenzte Server-CPU wie bei kostenlosen Streamlit-Cloud-Instanzen; die Modelle sind kompakt genug (~19 MB gesamt), um flüssig (teils WebGL-beschleunigt) direkt auf dem Smartphone zu laufen.
-4. **Wartungsfreiheit:** Alle Skripte, Schriften und Modellgewichte liegen gebündelt im Repository – für den laufenden Betrieb sind keine Python-Serverpakete nötig (eine `requirements.txt` dokumentiert lediglich `Pillow` für die optionalen Datensatz-Skripte in `scripts/`).
+3. **Eigenes UI-Design statt Streamlit-Standardoberfläche:** Mit dem starren Standard-Layout einer typischen Streamlit-Oberfläche wollte ich mich für eine mobile Kamera-App nicht zufriedengeben. Mit HTML/CSS/JS auf GitHub Pages ließ sich die Bedienung exakt so schlank und direkt gestalten, wie sie vor dem Mülleimer gebraucht wird.
+4. **Performance & Zuverlässigkeit:** Keine Cold-Start-Wartezeiten und keine gemeinsam genutzte, auf ca. 2,7 GB RAM begrenzte Server-CPU wie bei kostenlosen Streamlit-Cloud-Instanzen; die Modelle sind kompakt genug (~19 MB gesamt), um flüssig (teils WebGL-beschleunigt) direkt auf dem Smartphone zu laufen.
+5. **Wartungsfreiheit:** Alle Skripte, Schriften und Modellgewichte liegen gebündelt im Repository – für den laufenden Betrieb sind keine Python-Serverpakete nötig (eine `requirements.txt` dokumentiert lediglich `Pillow` für die optionalen Datensatz-Skripte in `scripts/`).
 
 ### 5.2 Funktionsumfang, Bedienbarkeit und Ausblick
-Die Oberfläche (`index.html`, `ui/app.css`, `ui/app.js`) ist gezielt für die junge Zielgruppe minimalistisch, kontrastreich und mobilfreundlich gestaltet:
-- **Scannen:** Kamera öffnen, Bilddatei wählen, Drag & Drop oder Klick auf das Beispielbild (zerdrückte Dose) sowie fertige Testbeispiele. Ergebnis zeigt die Tonnenfarbe, einen konkreten Tipp und die Konfidenzwerte von A, B und A + B.
+Die Oberfläche (`index.html`, `ui/app.css`, `ui/app.js`) ist bewusst **„stupid simple“** gehalten:
+- **Scannen (Zwei-Knopf-Prinzip):** Im Mittelpunkt stehen genau zwei klare Aktionen – *Kamera öffnen* oder *Bild wählen* (plus Drag & Drop und Testbeispiele) –, und sofort erscheint die Tonnenempfehlung samt Praxistipp. Für die fachliche Transparenz im Projekt (z. B. bei der Bewertung) bleiben die Einzelergebnisse und Klassenwahrscheinlichkeiten beider Modelle darunter aufklappbar sichtbar.
 - **Trennquiz:** Nutzer:innen ordnen Testfotos selbst einer Tonne zu und sehen sofort, ob sie richtig lagen und was beide KI-Modelle geantwortet hätten.
 - **Tonnen-Guide:** Kompakte Übersicht zu Gelber Tonne, Papiertonne, Altglas und Restmüll mit „Das gehört rein / Das nicht“-Listen.
 - **Projekt- & Vergleichsseite:** Integrierte Projektinfos sowie eine eigene Evaluationsseite (`evaluate.html`).
@@ -153,7 +154,7 @@ Beide Modelle (A, B sowie die Kombination A + B) wurden auf `evaluate.html` unte
 Bei der **Tonnen-Genauigkeit** erreicht die Kombination **A + B** Werte von **93,9 %** (Satz 1), **97,8 %** (Satz 2) und **83,3 %** (Satz 3).
 
 ### 6.3 Methodische Einschränkungen und Fazit
-- **Einschränkungen:** Version B wurde von seinen ursprünglichen Autor:innen auf TrashNet trainiert – daher kann Satz 1 für B überschätzt sein. Satz 2 und 3 stammen teilweise aus ähnlichen Datenquellen wie die Zusatzdaten von A (mögliche Ähnlichkeiten trotz Dublettenprüfung). Bei 30 Bildern pro Klasse entspricht bereits ein einzelnes Foto 3,3 Prozentpunkten.
+- **Einschränkungen / Testbedingungen:** Im strengen Sinne handelt es sich **nicht um vollständig symmetrische Testbedingungen**, da Version A auf einem kombinierten Datensatz aus vier Quellen (~12.500 Bilder) trainiert wurde, das vortrainierte Vergleichsmodell B hingegen ausschließlich auf TrashNet. Zudem wurde Version B von seinen Autor:innen auf TrashNet trainiert (Satz 1 kann für B daher höher ausfallen), und bei 30 Bildern pro Klasse entspricht ein einzelnes Foto bereits 3,3 Prozentpunkten. Gerade diese Asymmetrie ist für das Projekt jedoch aufschlussreich.
 - **Begründetes Fazit:** Version B glänzt unter Laborbedingungen (TrashNet: 95,0 %), verliert bei realistischen, vielfältigen Hintergründen jedoch massiv an Genauigkeit (61,1 % bzw. 35,3 % – klassischer *Domain Shift* / Overfitting auf den Ausgangsdatensatz). **Version A** generalisiert dank der breiteren Datenbasis (~12.500 Bilder) und Augmentierung über alle drei Testsätze hinweg deutlich stabiler (81–93 %). Die Kombination **A + B** fängt Ausreißer auf Satz 1 und 2 sehr gut ab, wird auf Satz 3 allerdings durch die vielen Fehlklassifikationen von B leicht heruntergezogen. Für eine reine Alltags-Nutzung ist damit ein breit trainiertes eigenes Modell (Version A) dem rein auf TrashNet vortrainierten Modell (Version B) klar überlegen.
 
 ---
@@ -166,11 +167,13 @@ Bei der **Tonnen-Genauigkeit** erreicht die Kombination **A + B** Werte von **93
 3. **Instabilität beim Browser-Fine-Tuning (`train.html`):** Beim Nachtrainieren der letzten MobileNet-Schichten im Browser traten zunächst `NaN`-Werte im Loss und Abweichungen zwischen Training und Inferenz auf. **Lösung:** `BatchNormalization`-Layer wurden explizit im Inferenzmodus eingefroren (`training: false`), Learning-Rate-Cosine-Decay eingeführt und Input-Batches vorab auf ungültige Pixelwerte geprüft.
 
 ### 7.2 Reflexion des KI-Einsatzes beim Programmieren und Konzipieren
-Während des Projekts kamen KI-Werkzeuge (LLMs / Coding-Assistenten) unterstützend bei der Strukturierung der Web-App, beim Schreiben von Daten-Vorbereitungsskripten (`scripts/`) sowie beim Debugging von TensorFlow.js- und ONNX-Runtime-Code zum Einsatz.
+KI-Werkzeuge und KI-Agenten wurden in diesem Projekt gezielt als Arbeitswerkzeug eingesetzt, während Konzeption, Zielsetzung und die abschließende Präsentation (Pitch) in eigener Hand lagen:
 
-- **Was gut funktioniert hat:** KI-Assistenten beschleunigen Routineaufgaben erheblich – etwa beim Entwurf von Hilfsskripten zur Datensatz-Deduplizierung, bei der sauberen Einbindung der ONNX-Normalisierung gemäß `config.json`, beim Aufbau der responsiven Benutzeroberfläche sowie beim Strukturieren von Texten und Dokumentationsentwürfen.
-- **Wo kritische Prüfung nötig war:** KI-generierter Code liefert bei ML-Pipelines nicht automatisch fehlerfreie Ergebnisse. Trainingsparameter, das Einfrieren der BatchNorm-Schichten beim Fine-Tuning sowie die tatsächlichen Testmetriken auf `evaluate.html` mussten eigenständig überprüft, getestet und nachjustiert werden. Auch die fachliche Bewertung, warum das vortrainierte Modell B trotz 95 % auf TrashNet bei Alltagsfotos auf 35 % abfällt, erfordert eigenes Verständnis der zugrunde liegenden Datensätze.
-- **Fazit:** KI ist ein starker Produktivitäts-Multiplikator für Umsetzung und Strukturierung, ersetzt aber weder saubere Datensatz-Hygiene noch kritisches Testen unter realen Bedingungen.
+- **Datensatz- und Modellrecherche:** Nach der eigenen Ideenfindung wurde ein KI-Agent damit beauftragt, geeignete Abfall-Bilddatensätze auf Basis von TrashNet sowie ein passendes vortrainiertes Referenzmodell zu recherchieren. So wurden die drei Zusatzdatensätze sowie `Raisingspree/trashnet-mobilenetv2-sbd` als Version B gefunden.
+- **Gezieltes Fine-Tuning von Version A:** Statt blind auf Standardwerte zu vertrauen, wurde dem KI-Agenten konkret das `teachablemachine-community`-Repository als Grundlage vorgegeben, mit der Anweisung, das MobileNetV2-Basismodell über mehrere Trainingsläufe hinweg anzupassen und gezielt die **letzten 60 Schichten** für das Fine-Tuning freizugeben.
+- **Umsetzung, UI und Repository-Feinschliff:** Die schlanke Zwei-Knopf-Oberfläche, das HTML/CSS/JS-Grundgerüst, die Datenskripte (`scripts/`), die Fehlersuche (z. B. beim BatchNorm-Einfrieren und der ONNX-Normalisierung) sowie das abschließende Aufpolieren des GitHub-Repositories (README, Struktur, Build-Validierung, PWA-Caching) entstanden in enger Zusammenarbeit mit KI.
+- **Dokumentation & Eigenleistung:** Auch die Ausarbeitung dieser Projektdokumentation wurde effizient unterstützt, indem die eigene Vorgehensweise mündlich eingesprochen und durch die KI strukturiert sowie als Abgabe-PDF formatiert wurde. Die fachliche Überprüfung der Ergebnisse, bewusste Architekturentscheidungen (GitHub Pages statt Streamlit) und der anschließende **Pitch** erfolgen vollständig eigenständig.
+- **Fazit:** KI-Agenten nehmen enorm viel Recherche-, Skript- und Formatierungsarbeit ab. Gleichzeitig erfordert ein funktionierendes ML-Projekt weiterhin eigene Kontrolle – von der Wahl sinnvoller Klassen und der ehrlichen Bewertung ungleicher Trainingsbedingungen bis hin zum Testen der fertigen Web-App.
 
 ---
 

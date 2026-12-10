@@ -1,7 +1,8 @@
-const CACHE_NAME = "mueller-v1";
+const CACHE_NAME = "mueller-v2";
 const PRECACHE = [
   "./",
   "index.html",
+  "evaluate.html",
   "manifest.webmanifest",
   "ui/app.css",
   "ui/app.js",
@@ -66,6 +67,6 @@ self.addEventListener("fetch", event => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then(cached => cached || (req.mode === "navigate" ? caches.match("index.html") : undefined)))
+      .catch(err => caches.match(req).then(cached => cached || (req.mode === "navigate" ? caches.match("index.html") : Promise.reject(err))))
   );
 });
